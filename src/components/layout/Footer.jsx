@@ -112,7 +112,7 @@ export default function Footer() {
               <h4 className="font-poppins font-semibold text-crown-gold mb-4">{t("footer.downloads")}</h4>
               <ul className="space-y-2 text-sm text-white/80">
                 {downloads.map((d) => (
-                  <li key={d}>
+                  <li key={d.to}>
                     <Link to={d.to} className="hover:text-white transition-colors">{d.label}</Link>
                   </li>
                 ))}

@@ -6,6 +6,11 @@ html {
   scroll-behavior: smooth;
 }
 
+/* Keep #section targets clear of the fixed navbar */
+[id] {
+  scroll-margin-top: 6rem;
+}
+
 body {
   margin: 0;
   font-family: 'Poppins', sans-serif;

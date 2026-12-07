@@ -22,14 +22,36 @@ import Staff from "./pages/Staff"
 import Contact from "./pages/Contact"
 import Portal from "./pages/Portal"
 import Admin from "./pages/Admin"
+import NotFound from "./pages/NotFound"
 
-// Scroll to top whenever the route changes.
-function ScrollToTop() {
-  const { pathname } = useLocation()
+// Scroll to a #section when the URL has one. The new page mounts only after
+// the old one has faded out, so keep looking for the element for a moment.
+function ScrollToHash() {
+  const { pathname, hash } = useLocation()
   useEffect(() => {
-    window.scrollTo(0, 0)
-  }, [pathname])
+    if (!hash) return undefined
+    const id = decodeURIComponent(hash.slice(1))
+    const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    let frame
+    let tries = 0
+    const find = () => {
+      const el = document.getElementById(id)
+      if (el) {
+        el.scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "start" })
+        return
+      }
+      if (tries++ < 180) frame = requestAnimationFrame(find)
+    }
+    find()
+    return () => cancelAnimationFrame(frame)
+  }, [pathname, hash])
   return null
+}
+
+// Jump to the top once the old page has finished fading out (unless we are
+// heading to a #section, which ScrollToHash handles).
+const scrollToTopAfterExit = () => {
+  if (!window.location.hash) window.scrollTo({ top: 0, left: 0, behavior: "instant" })
 }
 
 const page = (Component) => (
@@ -46,11 +68,11 @@ export default function App() {
       <BackgroundWatermark />
       <Preloader />
       <RouteCurtain />
-      <ScrollToTop />
+      <ScrollToHash />
       <div className="relative z-10 flex flex-col min-h-screen">
         <Navbar />
         <div className="flex-1">
-        <AnimatePresence mode="wait">
+        <AnimatePresence mode="wait" onExitComplete={scrollToTopAfterExit}>
           <Routes location={location} key={location.pathname}>
             <Route path="/" element={page(Home)} />
             <Route path="/about" element={page(About)} />
@@ -64,6 +86,7 @@ export default function App() {
             <Route path="/contact" element={page(Contact)} />
             <Route path="/portal" element={page(Portal)} />
             <Route path="/admin" element={page(Admin)} />
+            <Route path="*" element={page(NotFound)} />
           </Routes>
         </AnimatePresence>
         </div>
