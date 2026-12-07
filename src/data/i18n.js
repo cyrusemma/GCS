@@ -33,7 +33,7 @@ export const translations = {
     },
     cta: {
       heading: "Ready to Join Our School Family?",
-      sub: "Applications are open for the 2025/2026 academic year.",
+      sub: "Applications are open for the {year} academic year.",
       applyOnline: "Apply Online",
       prospectus: "Download Prospectus",
     },
@@ -75,7 +75,7 @@ export const translations = {
     },
     cta: {
       heading: "Wopɛ sɛ Wobɛka Yɛn Sukuu Abusua Ho?",
-      sub: "Adetɔ abue ma 2025/2026 sukuu afe no.",
+      sub: "Yɛregye sukuufoɔ foforɔ ma {year} sukuu afe no.",
       applyOnline: "Tɔ Wɔ Intanɛt So",
       prospectus: "Twe Nhomawura",
     },

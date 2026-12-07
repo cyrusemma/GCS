@@ -6,6 +6,7 @@ import PageBanner from "../components/ui/PageBanner"
 import SectionTitle from "../components/ui/SectionTitle"
 import SEO from "../components/ui/SEO"
 import { IMAGES, onImgError } from "../data/images"
+import { nextPtaMeeting } from "../data/events"
 
 const downloads = [
   { label: "Admission Form", to: "/admissions#application-form" },
@@ -112,7 +113,7 @@ export default function Parents() {
               </p>
               <ul className="space-y-2 text-sm text-gray-700 dark:text-slate-300">
                 <li><strong className="text-crown-blue dark:text-crown-gold-light">When we meet:</strong> Once each term, plus an AGM at year-end.</li>
-                <li><strong className="text-crown-blue dark:text-crown-gold-light">Next meeting:</strong> Saturday, June 14, 2025, 9:00am, Main Hall.</li>
+                <li><strong className="text-crown-blue dark:text-crown-gold-light">Next meeting:</strong> {nextPtaMeeting}.</li>
                 <li><strong className="text-crown-blue dark:text-crown-gold-light">How to join:</strong> Simply attend the next meeting — all parents are welcome.</li>
               </ul>
             </div>

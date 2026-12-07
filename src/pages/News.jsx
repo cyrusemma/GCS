@@ -8,13 +8,8 @@ import SEO from "../components/ui/SEO"
 import { useData } from "../context/DataContext"
 import { announcements } from "../data/events"
 import { onImgError } from "../data/images"
+import EventCalendar from "../components/ui/EventCalendar"
 
-// A compact static month view highlighting key events (June 2025).
-const calendarDays = Array.from({ length: 30 }, (_, i) => i + 1)
-const eventDays = {
-  2: { color: "gold", label: "Mid-Term Break" },
-  14: { color: "blue", label: "PTA General Meeting" },
-}
 
 export default function News() {
   const { news } = useData()
@@ -48,46 +43,8 @@ export default function News() {
       {/* Event calendar */}
       <section className="py-16 lg:py-24 bg-crown-white dark:bg-[#0a1124] border-t-2 border-crown-gold">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <SectionTitle title="Event Calendar" subtitle="June 2025 — key dates at a glance." />
-          <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-gray-100 dark:border-slate-700 p-5">
-            <div className="grid grid-cols-7 gap-1 text-center text-xs font-semibold text-gray-500 dark:text-slate-400 mb-2">
-              {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((d) => (
-                <div key={d} className="py-1">{d}</div>
-              ))}
-            </div>
-            <div className="grid grid-cols-7 gap-1">
-              {/* June 1, 2025 is a Sunday — no leading blanks needed */}
-              {calendarDays.map((day) => {
-                const ev = eventDays[day]
-                return (
-                  <div
-                    key={day}
-                    title={ev ? ev.label : undefined}
-                    className={`relative aspect-square rounded-lg flex items-center justify-center text-sm ${
-                      ev ? "font-semibold text-crown-blue dark:text-crown-gold-light bg-crown-white dark:bg-slate-900" : "text-gray-700 dark:text-slate-300"
-                    }`}
-                  >
-                    {day}
-                    {ev && (
-                      <span
-                        className={`absolute bottom-1.5 h-1.5 w-1.5 rounded-full ${
-                          ev.color === "gold" ? "bg-crown-gold" : "bg-crown-blue"
-                        }`}
-                      />
-                    )}
-                  </div>
-                )
-              })}
-            </div>
-            <div className="flex flex-wrap gap-4 mt-5 text-xs text-gray-600 dark:text-slate-300">
-              {Object.entries(eventDays).map(([day, ev]) => (
-                <span key={day} className="flex items-center gap-1.5">
-                  <span className={`h-2.5 w-2.5 rounded-full ${ev.color === "gold" ? "bg-crown-gold" : "bg-crown-blue"}`} />
-                  Jun {day} — {ev.label}
-                </span>
-              ))}
-            </div>
-          </div>
+          <SectionTitle title="Event Calendar" subtitle="Key school dates, month by month." />
+          <EventCalendar />
         </div>
       </section>
 

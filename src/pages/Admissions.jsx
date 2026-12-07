@@ -28,6 +28,7 @@ import { sendEmail } from "../lib/email"
 import { celebrate } from "../lib/confetti"
 import { useToast } from "../context/ToastContext"
 import { useData } from "../context/DataContext"
+import { admissionsYearLabel } from "../lib/academicYear"
 
 const steps = [
   {
@@ -298,11 +299,11 @@ export default function Admissions() {
       <SEO
         title="Admissions & Enrolment"
         path="/admissions"
-        description="Apply to Golden Crown School, Lashibi. Admissions open for 2025/2026 academic year. View step-by-step process, fee schedule, uniform guidelines, and apply online."
+        description={`Apply to Golden Crown School, Lashibi. Admissions open for the ${admissionsYearLabel()} academic year. View step-by-step process, fee schedule, uniform guidelines, and apply online.`}
       />
       <PageBanner
         title="Admissions & Enrolment"
-        subtitle="Join our close-knit academic family. Admissions are currently open for 2025/2026."
+        subtitle={`Join our close-knit academic family. Admissions are currently open for ${admissionsYearLabel()}.`}
         breadcrumb="Admissions"
       />
 
@@ -311,7 +312,7 @@ export default function Admissions() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-2 text-sm text-crown-blue dark:text-crown-gold font-medium">
             <Sparkles size={18} className="text-crown-gold shrink-0" />
-            <span>Enrolment for 2025/2026 in progress • Creche to JHS 3</span>
+            <span>Enrolment for {admissionsYearLabel()} in progress • Creche to JHS 3</span>
           </div>
           <div className="flex items-center gap-2.5">
             <button

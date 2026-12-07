@@ -5,6 +5,7 @@ import { ASSETS, onImgError } from "../../data/images"
 import { useI18n } from "../../context/I18nContext"
 import { useData } from "../../context/DataContext"
 import { PHONE_DISPLAY, telHref } from "../../data/contact"
+import { academicYearLabel } from "../../lib/academicYear"
 
 const quickLinks = [
   { to: "/about", label: "About Us" },
@@ -122,7 +123,7 @@ export default function Footer() {
           {/* Column 3 — term + social + newsletter */}
           <div>
             <h4 className="font-poppins font-semibold text-crown-gold mb-4">{t("footer.term")}</h4>
-            <p className="text-sm text-white/80 mb-1">2025/2026 Academic Year</p>
+            <p className="text-sm text-white/80 mb-1">{academicYearLabel()} Academic Year</p>
             <p className="text-sm text-white/80 mb-5">School Hours: Mon–Fri, 7:00am – 5:00pm</p>
 
             <div className="mb-6">
@@ -175,7 +176,7 @@ export default function Footer() {
 
         {/* Bottom bar */}
         <div className="mt-12 pt-6 border-t border-white/15 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-white/70">
-          <p>© 2026 Golden Crown School, Lashibi. {t("footer.rights")}</p>
+          <p>© {new Date().getFullYear()} Golden Crown School, Lashibi. {t("footer.rights")}</p>
           <p className="text-crown-gold">www.goldencrownschool.org</p>
         </div>
       </div>

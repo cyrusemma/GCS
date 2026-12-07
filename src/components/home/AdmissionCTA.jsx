@@ -1,6 +1,7 @@
 import { motion } from "framer-motion"
 import { Link } from "react-router-dom"
 import { FileText, Download } from "lucide-react"
+import { admissionsYearLabel } from "../../lib/academicYear"
 
 export default function AdmissionCTA() {
   return (
@@ -16,7 +17,7 @@ export default function AdmissionCTA() {
             Ready to Join Our School Family?
           </h2>
           <p className="mt-3 text-crown-blue-dark/80 text-lg">
-            Applications are open for the 2025/2026 academic year.
+            Applications are open for the {admissionsYearLabel()} academic year.
           </p>
           <div className="mt-8 flex flex-col sm:flex-row gap-4 justify-center">
             <Link
