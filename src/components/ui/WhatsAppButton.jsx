@@ -1,10 +1,11 @@
 import { MessageCircle } from "lucide-react"
+import { whatsappHref } from "../../data/contact"
 
 // Floating WhatsApp quick-contact button with an animated pulse ring.
 export default function WhatsAppButton() {
   return (
     <a
-      href="https://wa.me/233555553729?text=Hello%2C%20I%20would%20like%20to%20enquire%20about%20Golden%20Crown%20School"
+      href={whatsappHref("Hello, I would like to enquire about Golden Crown School")}
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Chat with Golden Crown School on WhatsApp"

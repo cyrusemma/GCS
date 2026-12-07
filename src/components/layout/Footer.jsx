@@ -4,6 +4,7 @@ import { MapPin, Phone, Mail, Send } from "lucide-react"
 import { ASSETS, onImgError } from "../../data/images"
 import { useI18n } from "../../context/I18nContext"
 import { useData } from "../../context/DataContext"
+import { PHONE_DISPLAY, telHref } from "../../data/contact"
 
 const quickLinks = [
   { to: "/about", label: "About Us" },
@@ -79,8 +80,8 @@ export default function Footer() {
               </li>
               <li className="flex items-center gap-2">
                 <Phone size={18} className="text-crown-gold shrink-0" />
-                <a href={`tel:${schoolInfo?.phone || "+233555553729"}`} className="hover:text-white">
-                  {schoolInfo?.phone || "+233 55 555 3729"}
+                <a href={telHref(schoolInfo?.phone || PHONE_DISPLAY)} className="hover:text-white">
+                  {schoolInfo?.phone || PHONE_DISPLAY}
                 </a>
               </li>
               <li className="flex items-center gap-2">

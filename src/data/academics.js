@@ -6,7 +6,7 @@ export const schoolInfo = {
   established: 2004,
   location: "Lashibi, Tema Metropolitan, Greater Accra Region, Ghana",
   address: "MXM6+VVC, Lashibi, Greater Accra, Ghana",
-  phone: "+233 55 555 3729",
+  phone: "024 316 9383",
   email: "info@goldencrownschool.org",
   website: "www.goldencrownschool.org",
   students: 200,

@@ -24,6 +24,7 @@ import {
 import { ASSETS, onImgError } from "../../data/images"
 import { useTheme } from "../../context/ThemeContext"
 import { useI18n } from "../../context/I18nContext"
+import { telHref, whatsappHref } from "../../data/contact"
 
 const mobileNavLinks = [
   { to: "/", key: "home", label: "Home", num: "01", icon: Home },
@@ -325,14 +326,14 @@ export default function MobileMenuDrawer({ isOpen, onClose }) {
                 <span>Lashibi, Greater Accra</span>
                 <div className="flex items-center gap-3">
                   <a
-                    href="tel:0243169383"
+                    href={telHref()}
                     className="hover:text-crown-blue dark:hover:text-crown-gold flex items-center gap-1"
                   >
                     <Phone size={12} /> Call
                   </a>
                   <span>•</span>
                   <a
-                    href="https://wa.me/233243169383"
+                    href={whatsappHref()}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="hover:text-green-500 flex items-center gap-1"

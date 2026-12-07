@@ -7,13 +7,14 @@ import SEO from "../components/ui/SEO"
 import { sendEmail } from "../lib/email"
 import { useToast } from "../context/ToastContext"
 import { useData } from "../context/DataContext"
+import { PHONE_DISPLAY, telHref } from "../data/contact"
 
 const inputClass =
   "w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-crown-blue/40 focus:border-crown-blue"
 
 const infoCards = [
   { Icon: MapPin, title: "Visit Us", text: "MXM6+VVC, Lashibi, Greater Accra Region, Ghana" },
-  { Icon: Phone, title: "Call Us", text: "+233 55 555 3729", href: "tel:+233555553729" },
+  { Icon: Phone, title: "Call Us", text: PHONE_DISPLAY, href: telHref() },
   { Icon: Mail, title: "Email Us", text: "info@goldencrownschool.org", href: "mailto:info@goldencrownschool.org" },
 ]
 
@@ -61,7 +62,7 @@ export default function Contact() {
       <SEO
         title="Contact Us"
         path="/contact"
-        description="Contact Golden Crown School, Lashibi — call +233 55 555 3729, email info@goldencrownschool.org, or send a message. Office hours Mon–Fri 7am–5pm."
+        description="Contact Golden Crown School, Lashibi — call 024 316 9383, email info@goldencrownschool.org, or send a message. Office hours Mon–Fri 7am–5pm."
       />
       <PageBanner
         title="Contact Us"
