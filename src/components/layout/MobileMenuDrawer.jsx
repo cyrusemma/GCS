@@ -24,7 +24,7 @@ import {
 import { ASSETS, onImgError } from "../../data/images"
 import { useTheme } from "../../context/ThemeContext"
 import { useI18n } from "../../context/I18nContext"
-import { telHref, whatsappHref } from "../../data/contact"
+import { MOTTO, telHref, whatsappHref } from "../../data/contact"
 
 const mobileNavLinks = [
   { to: "/", key: "home", label: "Home", num: "01", icon: Home },
@@ -194,7 +194,7 @@ export default function MobileMenuDrawer({ isOpen, onClose }) {
                     Golden Crown
                   </h3>
                   <span className="text-[11px] font-medium text-crown-gold tracking-wide block">
-                    Hard Work & Integrity
+                    {MOTTO}
                   </span>
                 </div>
               </Link>

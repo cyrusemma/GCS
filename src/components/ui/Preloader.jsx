@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import { ASSETS, onImgError } from "../../data/images"
+import { MOTTO } from "../../data/contact"
 
 // First-load preloader: a gold ring draws itself around the real school badge
 // while the badge is revealed with an upward wipe, then the name fades in.
@@ -89,7 +90,7 @@ export default function Preloader() {
             transition={{ duration: 0.6, delay: 1.9 }}
             className="mt-1 text-crown-gold text-sm"
           >
-            Hard Work and Integrity
+            {MOTTO}
           </motion.span>
         </motion.div>
       )}
