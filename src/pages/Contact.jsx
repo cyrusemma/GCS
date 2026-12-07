@@ -7,7 +7,7 @@ import SEO from "../components/ui/SEO"
 import { sendEmail } from "../lib/email"
 import { useToast } from "../context/ToastContext"
 import { useData } from "../context/DataContext"
-import { PHONE_DISPLAY, telHref } from "../data/contact"
+import { PHONE_DISPLAY, telHref, MAP_EMBED_URL, MAP_DIRECTIONS_URL } from "../data/contact"
 
 const inputClass =
   "w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-crown-blue/40 focus:border-crown-blue"
@@ -111,7 +111,7 @@ export default function Contact() {
             <div className="rounded-2xl overflow-hidden border-4 border-crown-gold shadow-lg">
               <iframe
                 title="Golden Crown School location map"
-                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3970.8!2d-0.0553!3d5.5850!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2sLashibi%2C+Tema!5e0!3m2!1sen!2sgh!4v1"
+                src={MAP_EMBED_URL}
                 width="100%"
                 height="400"
                 style={{ border: 0 }}
@@ -120,6 +120,15 @@ export default function Contact() {
                 referrerPolicy="no-referrer-when-downgrade"
               />
             </div>
+            <a
+              href={MAP_DIRECTIONS_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-crown-blue dark:text-crown-gold-light hover:text-crown-gold"
+            >
+              <MapPin size={16} /> Get directions (MXM6+VVC, Lashibi)
+              <span className="sr-only">(opens in a new tab)</span>
+            </a>
           </div>
 
           {/* Form */}
