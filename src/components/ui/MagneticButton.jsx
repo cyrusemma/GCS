@@ -2,6 +2,9 @@ import { useRef } from "react"
 import { Link } from "react-router-dom"
 import { motion, useMotionValue, useSpring } from "framer-motion"
 
+// Animatable router link, so the whole padded pill is the click target.
+const MotionLink = motion.create(Link)
+
 // A button/link that subtly follows the cursor (magnetic effect) on desktop.
 export default function MagneticButton({
   to,
@@ -21,7 +24,12 @@ export default function MagneticButton({
 
   const handleMove = (e) => {
     const el = ref.current
-    if (!el || window.matchMedia("(pointer: coarse)").matches) return
+    if (
+      !el ||
+      window.matchMedia("(pointer: coarse)").matches ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    )
+      return
     const rect = el.getBoundingClientRect()
     x.set((e.clientX - (rect.left + rect.width / 2)) * strength)
     y.set((e.clientY - (rect.top + rect.height / 2)) * strength)
@@ -44,11 +52,9 @@ export default function MagneticButton({
 
   if (to) {
     return (
-      <motion.div {...motionProps} className={`inline-block ${className}`}>
-        <Link to={to} onClick={onClick} className="w-full h-full flex items-center justify-center">
-          {children}
-        </Link>
-      </motion.div>
+      <MotionLink {...motionProps} to={to} onClick={onClick}>
+        {children}
+      </MotionLink>
     )
   }
 
