@@ -56,12 +56,15 @@ export function DataProvider({ children }) {
       const local = localStorage.getItem(STORAGE_KEY)
       if (local) {
         const stored = JSON.parse(local)
-        // Older saved copies predate photo focus points; take them from the defaults.
+        // Older saved copies predate photo focus points and the optimised
+        // images; bring the default staff entries up to date.
+        const UPGRADED = { "/assets/director.jpg": "/assets/director.webp" }
         if (Array.isArray(stored.leadership)) {
           stored.leadership = stored.leadership.map((person) => {
-            if (person.imagePosition) return person
-            const match = initialLeadership.find((p) => p.name === person.name && p.image === person.image)
-            return match?.imagePosition ? { ...person, imagePosition: match.imagePosition } : person
+            const upgraded = UPGRADED[person.image] ? { ...person, image: UPGRADED[person.image] } : person
+            if (upgraded.imagePosition) return upgraded
+            const match = initialLeadership.find((p) => p.name === upgraded.name && p.image === upgraded.image)
+            return match?.imagePosition ? { ...upgraded, imagePosition: match.imagePosition } : upgraded
           })
         }
         return { ...defaultData, ...stored }

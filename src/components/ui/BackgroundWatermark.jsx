@@ -10,7 +10,7 @@ export default function BackgroundWatermark() {
       <div
         className="absolute -inset-[50%] w-[200%] h-[200%] rotate-[-12deg] opacity-[0.032] dark:opacity-[0.048] transition-opacity duration-700"
         style={{
-          backgroundImage: `url(${ASSETS.badge})`,
+          backgroundImage: `url(${ASSETS.badgeSmall})`,
           backgroundSize: "75px 75px",
           backgroundRepeat: "repeat",
           backgroundPosition: "0 0",

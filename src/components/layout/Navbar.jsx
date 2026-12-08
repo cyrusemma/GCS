@@ -204,7 +204,7 @@ export default function Navbar() {
               className="flex items-center gap-3 shrink-0 group transition-opacity duration-200 hover:opacity-95"
             >
               <img
-                src={ASSETS.badge}
+                src={ASSETS.badgeSmall}
                 onError={onImgError}
                 alt="Golden Crown School badge"
                 className="h-11 w-11 sm:h-12 sm:w-12 object-contain rounded-full bg-white p-0.5 shadow-sm"

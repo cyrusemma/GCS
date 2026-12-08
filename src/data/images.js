@@ -1,8 +1,12 @@
 // Central image URL map. Asset paths point to real school files in /public/assets.
+// Optimised WebP copies; the original large files stay in /public/assets
+// because saved CMS data in visitors' browsers may still point at them.
 export const ASSETS = {
-  badge: "/assets/golden_crown_school_badge.png",
-  building: "/assets/building_from_outside_view_of_golden_cr.webp",
-  director: "/assets/director2.png",
+  badge: "/assets/badge-512.webp", // 68 kB (original PNG was 1.4 MB)
+  badgeSmall: "/assets/badge-128.webp", // 8 kB, for icons up to ~64px
+  building: "/assets/building-1280.webp",
+  buildingSrcSet: "/assets/building-768.webp 768w, /assets/building-1280.webp 1280w",
+  director: "/assets/director2.webp",
 }
 
 export const IMAGES = {
@@ -36,7 +40,7 @@ export const IMAGES = {
   gallery_12: "https://images.unsplash.com/photo-1605711285791-0219e80e43a3?w=600&q=80",
 
   // Staff
-  director: "/assets/director.jpg",
+  director: "/assets/director.webp",
   staff_1: "https://images.unsplash.com/photo-1568602471122-7832951cc4c5?w=300&q=80",
   staff_2: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=300&q=80",
   staff_3: "https://images.unsplash.com/photo-1580489944761-15a19d654956?w=300&q=80",

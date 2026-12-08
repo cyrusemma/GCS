@@ -11,6 +11,9 @@ export default function PageBanner({ title, subtitle, breadcrumb }) {
       <div className="absolute inset-0">
         <img
           src={ASSETS.building}
+          srcSet={ASSETS.buildingSrcSet}
+          sizes="100vw"
+          decoding="async"
           onError={onImgError}
           alt=""
           aria-hidden="true"

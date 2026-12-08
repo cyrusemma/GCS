@@ -64,7 +64,7 @@ export default function Footer() {
           <div>
             <div className="flex items-center gap-3 mb-4">
               <img
-                src={ASSETS.badge}
+                src={ASSETS.badgeSmall}
                 onError={onImgError}
                 alt="Golden Crown School badge"
                 className="h-14 w-14 object-contain"

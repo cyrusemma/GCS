@@ -55,6 +55,8 @@ export default function Hero() {
         ) : (
           <img
             src={ASSETS.building}
+            srcSet={ASSETS.buildingSrcSet}
+            sizes="100vw"
             onError={onImgError}
             alt=""
             fetchpriority="high"

@@ -175,7 +175,7 @@ export default function MobileMenuDrawer({ isOpen, onClose }) {
           >
             {/* Background Watermark Accent */}
             <img
-              src={ASSETS.badge}
+              src={ASSETS.badgeSmall}
               alt=""
               aria-hidden="true"
               className="absolute -right-16 -bottom-16 w-80 h-80 object-contain opacity-[0.035] dark:opacity-[0.045] pointer-events-none select-none"
@@ -185,7 +185,7 @@ export default function MobileMenuDrawer({ isOpen, onClose }) {
             <div className="p-5 sm:p-6 border-b border-gray-100 dark:border-slate-800 flex items-center justify-between relative z-10 bg-white/50 dark:bg-slate-900/50 backdrop-blur-sm">
               <Link to="/" onClick={onClose} className="flex items-center gap-3">
                 <img
-                  src={ASSETS.badge}
+                  src={ASSETS.badgeSmall}
                   onError={onImgError}
                   alt="Golden Crown School"
                   className="h-11 w-11 object-contain drop-shadow-sm"
