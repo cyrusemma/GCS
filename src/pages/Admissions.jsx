@@ -201,15 +201,25 @@ const uniforms = [
   },
 ]
 
-function Field({ label, error, children, required }) {
+// Wraps a single input in its <label>. For a set of radios/checkboxes pass
+// `group`, which renders a labelled group instead (labels cannot be nested).
+function Field({ label, error, children, required, group = false }) {
+  const Wrapper = group ? "div" : "label"
+  const heading = (
+    <span className="text-sm font-medium text-gray-700 dark:text-slate-300">
+      {label} {required && <span className="text-red-500" aria-hidden="true">*</span>}
+    </span>
+  )
   return (
-    <label className="block">
-      <span className="text-sm font-medium text-gray-700 dark:text-slate-300">
-        {label} {required && <span className="text-red-500">*</span>}
-      </span>
+    <Wrapper className="block" {...(group ? { role: "group", "aria-label": label } : {})}>
+      {heading}
       <div className="mt-1">{children}</div>
-      {error && <span className="text-xs text-red-500 mt-1 block">{error.message}</span>}
-    </label>
+      {error && (
+        <span role="alert" className="text-xs text-red-500 mt-1 block">
+          {error.message}
+        </span>
+      )}
+    </Wrapper>
   )
 }
 
@@ -798,7 +808,7 @@ export default function Admissions() {
                     {...register("dob", { required: "Date of birth is required" })}
                   />
                 </Field>
-                <Field label="Gender" required error={errors.gender}>
+                <Field label="Gender" required group error={errors.gender}>
                   <div className="flex gap-6 pt-2">
                     <label className="flex items-center gap-2 text-sm text-gray-700 dark:text-slate-300 cursor-pointer">
                       <input type="radio" value="Male" {...register("gender", { required: "Select a gender" })} /> Male

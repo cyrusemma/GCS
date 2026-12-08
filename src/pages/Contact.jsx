@@ -151,47 +151,64 @@ export default function Contact() {
               className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-gray-100 dark:border-slate-700 p-6 space-y-4"
             >
               <div>
-                <label className="text-sm font-medium text-gray-700 dark:text-slate-300">Name <span className="text-red-500">*</span></label>
-                <input className={`mt-1 ${inputClass}`} {...register("name", { required: "Your name is required" })} />
-                {errors.name && <span className="text-xs text-red-500">{errors.name.message}</span>}
+                <label htmlFor="contact-name" className="text-sm font-medium text-gray-700 dark:text-slate-300">Name <span className="text-red-500">*</span></label>
+                <input
+                  id="contact-name"
+                  autoComplete="name"
+                  aria-required="true"
+                  aria-invalid={errors.name ? "true" : "false"}
+                  aria-describedby={errors.name ? "contact-name-error" : undefined}
+                  className={`mt-1 ${inputClass}`}
+                  {...register("name", { required: "Your name is required" })}
+                />
+                {errors.name && <span id="contact-name-error" role="alert" className="text-xs text-red-500">{errors.name.message}</span>}
               </div>
               <div className="grid sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="text-sm font-medium text-gray-700 dark:text-slate-300">Email <span className="text-red-500">*</span></label>
+                  <label htmlFor="contact-email" className="text-sm font-medium text-gray-700 dark:text-slate-300">Email <span className="text-red-500">*</span></label>
                   <input
+                    id="contact-email"
                     type="email"
+                    autoComplete="email"
+                    aria-required="true"
+                    aria-invalid={errors.email ? "true" : "false"}
+                    aria-describedby={errors.email ? "contact-email-error" : undefined}
                     className={`mt-1 ${inputClass}`}
                     {...register("email", {
                       required: "Email is required",
-                      pattern: { value: /^\S+@\S+$/i, message: "Enter a valid email" },
+                      pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: "Enter a valid email" },
                     })}
                   />
-                  {errors.email && <span className="text-xs text-red-500">{errors.email.message}</span>}
+                  {errors.email && <span id="contact-email-error" role="alert" className="text-xs text-red-500">{errors.email.message}</span>}
                 </div>
                 <div>
-                  <label className="text-sm font-medium text-gray-700 dark:text-slate-300">Phone</label>
-                  <input className={`mt-1 ${inputClass}`} {...register("phone")} />
+                  <label htmlFor="contact-phone" className="text-sm font-medium text-gray-700 dark:text-slate-300">Phone</label>
+                  <input id="contact-phone" type="tel" autoComplete="tel" className={`mt-1 ${inputClass}`} {...register("phone")} />
                 </div>
               </div>
               <div>
-                <label className="text-sm font-medium text-gray-700 dark:text-slate-300">Subject</label>
-                <select className={`mt-1 ${inputClass}`} defaultValue="General Inquiry" {...register("subject")}>
+                <label htmlFor="contact-subject" className="text-sm font-medium text-gray-700 dark:text-slate-300">Subject</label>
+                <select id="contact-subject" className={`mt-1 ${inputClass}`} defaultValue="General Inquiry" {...register("subject")}>
                   {["General Inquiry", "Admissions", "Fees", "Complaint", "Other"].map((s) => (
                     <option key={s} value={s}>{s}</option>
                   ))}
                 </select>
               </div>
               <div>
-                <label className="text-sm font-medium text-gray-700 dark:text-slate-300">Message <span className="text-red-500">*</span></label>
+                <label htmlFor="contact-message" className="text-sm font-medium text-gray-700 dark:text-slate-300">Message <span className="text-red-500">*</span></label>
                 <textarea
+                  id="contact-message"
                   rows={5}
+                  aria-required="true"
+                  aria-invalid={errors.message ? "true" : "false"}
+                  aria-describedby={errors.message ? "contact-message-error" : undefined}
                   className={`mt-1 ${inputClass}`}
                   {...register("message", {
                     required: "Please enter a message",
                     minLength: { value: 20, message: "Message must be at least 20 characters" },
                   })}
                 />
-                {errors.message && <span className="text-xs text-red-500">{errors.message.message}</span>}
+                {errors.message && <span id="contact-message-error" role="alert" className="text-xs text-red-500">{errors.message.message}</span>}
               </div>
               <button
                 type="submit"
