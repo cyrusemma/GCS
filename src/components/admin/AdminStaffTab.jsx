@@ -3,7 +3,7 @@ import { useDialog } from "../../hooks/useDialog"
 import { motion, AnimatePresence } from "framer-motion"
 import { Plus, Trash2, Edit3, UserCheck, Users, X, Award } from "lucide-react"
 import { useData } from "../../context/DataContext"
-import { onImgError } from "../../data/images"
+import Avatar from "../ui/Avatar"
 
 export default function AdminStaffTab() {
   const { leadership, teachers, addTeacher, updateTeacher, deleteTeacher, addLeadershipMember, updateLeadershipMember, deleteLeadershipMember } = useData()
@@ -77,7 +77,7 @@ export default function AdminStaffTab() {
         name: formData.name,
         subject: formData.subject,
         level: formData.level,
-        image: formData.image || "https://images.unsplash.com/photo-1568602471122-7832951cc4c5?w=300&q=80",
+        image: formData.image || "", // no photo: the card shows initials
       }
       if (editingIndex !== null) {
         updateTeacher(editingIndex, teacherObj)
@@ -89,7 +89,7 @@ export default function AdminStaffTab() {
         name: formData.name,
         title: formData.title,
         bio: formData.bio,
-        image: formData.image || "https://images.unsplash.com/photo-1568602471122-7832951cc4c5?w=400&q=80",
+        image: formData.image || "",
       }
       if (editingIndex !== null) {
         updateLeadershipMember(editingIndex, leaderObj)
@@ -171,11 +171,11 @@ export default function AdminStaffTab() {
                 className="rounded-2xl bg-white dark:bg-slate-900 border border-gray-200/80 dark:border-slate-800 p-5 shadow-sm flex flex-col justify-between"
               >
                 <div className="flex items-center gap-4">
-                  <img
+                  <Avatar
+                    name={teacher.name}
                     src={teacher.image}
-                    alt={teacher.name}
-                    onError={onImgError}
-                    className="h-16 w-16 rounded-2xl object-cover bg-slate-100 border border-gray-200 dark:border-slate-700"
+                    textClassName="text-lg"
+                    className="h-16 w-16 shrink-0 rounded-2xl bg-slate-100 border border-gray-200 dark:border-slate-700"
                   />
                   <div>
                     <h4 className="font-bold text-sm text-gray-900 dark:text-white">
@@ -222,11 +222,12 @@ export default function AdminStaffTab() {
               className="rounded-2xl bg-white dark:bg-slate-900 border border-gray-200/80 dark:border-slate-800 p-5 shadow-sm flex flex-col justify-between"
             >
               <div className="flex items-start gap-4">
-                <img
+                <Avatar
+                  name={leader.name}
                   src={leader.image}
-                  alt={leader.name}
-                  onError={onImgError}
-                  className="h-20 w-20 rounded-2xl object-cover bg-slate-100 border border-gray-200 dark:border-slate-700"
+                  position={leader.imagePosition}
+                  textClassName="text-xl"
+                  className="h-20 w-20 shrink-0 rounded-2xl bg-slate-100 border border-gray-200 dark:border-slate-700"
                 />
                 <div>
                   <h4 className="font-bold text-base text-gray-900 dark:text-white">
