@@ -9,7 +9,8 @@ export default defineConfig({
         manualChunks: {
           react: ['react', 'react-dom', 'react-router-dom'],
           motion: ['framer-motion'],
-          vendor: ['react-hook-form', 'react-helmet-async', '@emailjs/browser', 'canvas-confetti', 'lucide-react'],
+          // Form, email and confetti libraries are left out so they load only
+          // with the pages that use them (Contact, Admissions).
         },
       },
     },
