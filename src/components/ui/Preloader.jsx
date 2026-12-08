@@ -4,7 +4,7 @@ import { ASSETS, onImgError } from "../../data/images"
 import { MOTTO } from "../../data/contact"
 
 export const PRELOADER_KEY = "golden-crown-preloader-seen"
-export const PRELOADER_MS = 2700
+export const PRELOADER_MS = 1900
 
 // True when the preloader will cover the page on this load.
 export function preloaderWillShow() {
@@ -47,7 +47,7 @@ export default function Preloader() {
       {!done && (
         <motion.div
           initial={{ opacity: 1 }}
-          exit={{ opacity: 0, transition: { duration: 0.6 } }}
+          exit={{ opacity: 0, transition: { duration: 0.4 } }}
           className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-crown-blue-dark"
         >
           <div className="relative h-40 w-40 flex items-center justify-center">
@@ -63,7 +63,7 @@ export default function Preloader() {
                 strokeLinecap="round"
                 initial={{ pathLength: 0, rotate: -90 }}
                 animate={{ pathLength: 1 }}
-                transition={{ duration: 1.4, ease: "easeInOut" }}
+                transition={{ duration: 1, ease: "easeInOut" }}
                 style={{ transformOrigin: "center" }}
               />
             </svg>
@@ -72,7 +72,7 @@ export default function Preloader() {
             <motion.div
               initial={{ clipPath: "inset(100% 0 0 0)", scale: 0.85, opacity: 0 }}
               animate={{ clipPath: "inset(0% 0 0 0)", scale: 1, opacity: 1 }}
-              transition={{ duration: 1.2, delay: 0.3, ease: "easeOut" }}
+              transition={{ duration: 0.8, delay: 0.15, ease: "easeOut" }}
               className="h-28 w-28 rounded-full bg-white flex items-center justify-center overflow-hidden shadow-lg"
             >
               <img
@@ -87,7 +87,7 @@ export default function Preloader() {
             <motion.div
               initial={{ x: "-120%", opacity: 0 }}
               animate={{ x: "120%", opacity: [0, 0.7, 0] }}
-              transition={{ duration: 1, delay: 1.3, ease: "easeInOut" }}
+              transition={{ duration: 0.7, delay: 0.8, ease: "easeInOut" }}
               className="absolute top-0 bottom-0 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/40 to-transparent pointer-events-none"
             />
           </div>
@@ -95,7 +95,7 @@ export default function Preloader() {
           <motion.p
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 1.6 }}
+            transition={{ duration: 0.45, delay: 0.9 }}
             className="mt-6 font-poppins font-bold text-white text-xl tracking-wide"
           >
             Golden Crown School
@@ -103,7 +103,7 @@ export default function Preloader() {
           <motion.span
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ duration: 0.6, delay: 1.9 }}
+            transition={{ duration: 0.45, delay: 1.1 }}
             className="mt-1 text-crown-gold text-sm"
           >
             {MOTTO}
