@@ -7,7 +7,7 @@ import SEO from "../components/ui/SEO"
 import { sendEmail } from "../lib/email"
 import { useToast } from "../context/ToastContext"
 import { useData } from "../context/DataContext"
-import { PHONE_DISPLAY, telHref, MAP_EMBED_URL, MAP_DIRECTIONS_URL } from "../data/contact"
+import { EMAIL, PHONE_DISPLAY, telHref, MAP_EMBED_URL, MAP_DIRECTIONS_URL } from "../data/contact"
 
 const inputClass =
   "w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-crown-blue/40 focus:border-crown-blue"
@@ -20,7 +20,7 @@ const infoCards = [
 
 export default function Contact() {
   const { register, handleSubmit, reset, formState: { errors } } = useForm()
-  const [status, setStatus] = useState(null) // 'success' | 'error'
+  const [status, setStatus] = useState(null) // "success" | "email-app" | "invalid" | "failed"
   const [submitting, setSubmitting] = useState(false)
   const { toast } = useToast()
   const { addSubmission } = useData()
@@ -36,7 +36,7 @@ export default function Contact() {
         message: `${formData.subject ? `[${formData.subject}] ` : ""}${formData.message}`,
       })
 
-      await sendEmail("contact", {
+      const result = await sendEmail("contact", {
         form_type: "Contact Message",
         name: formData.name,
         email: formData.email,
@@ -44,18 +44,21 @@ export default function Contact() {
         subject: formData.subject,
         message: formData.message,
       })
-      setStatus("success")
-      reset()
-      toast({ type: "success", title: "Message sent!", message: "We'll reply within 24 hours." })
-      setTimeout(() => setStatus(null), 6000)
+      if (result.sent) {
+        setStatus("success")
+        reset()
+        toast({ type: "success", title: "Message sent!", message: "We'll reply within 24 hours." })
+      } else {
+        setStatus("email-app")
+      }
     } catch (err) {
-      setStatus("error")
-      toast({ type: "error", title: "Couldn't send", message: "Please try again or call the office." })
+      setStatus("failed")
+      toast({ type: "error", title: "Message not sent", message: `Please try again, or call ${PHONE_DISPLAY}.` })
     } finally {
       setSubmitting(false)
     }
   }
-  const onError = () => setStatus("error")
+  const onError = () => setStatus("invalid")
 
   return (
     <>
@@ -136,13 +139,32 @@ export default function Contact() {
             <SectionTitle title="Send a Message" center={false} />
 
             {status === "success" && (
-              <div className="mb-5 flex items-center gap-2 bg-emerald-50 border border-emerald-200 text-emerald-700 rounded-lg px-4 py-3 text-sm">
+              <div role="status" className="mb-5 flex items-center gap-2 bg-emerald-50 border border-emerald-200 text-emerald-700 rounded-lg px-4 py-3 text-sm">
                 <CheckCircle2 size={18} /> Message sent! We'll reply within 24 hours.
               </div>
             )}
-            {status === "error" && (
-              <div className="mb-5 flex items-center gap-2 bg-red-50 border border-red-200 text-red-700 rounded-lg px-4 py-3 text-sm">
+            {status === "email-app" && (
+              <div role="status" className="mb-5 flex items-start gap-2 bg-crown-gold/15 border border-crown-gold/40 text-crown-blue-dark dark:text-crown-gold-light rounded-lg px-4 py-3 text-sm">
+                <Mail size={18} className="shrink-0 mt-0.5" />
+                <span>
+                  Your email app has opened with your message to {EMAIL}. <strong>Press Send there</strong> to
+                  deliver it. If nothing opened, call or WhatsApp{" "}
+                  <a className="underline font-semibold" href={telHref()}>{PHONE_DISPLAY}</a>.
+                </span>
+              </div>
+            )}
+            {status === "invalid" && (
+              <div role="alert" className="mb-5 flex items-center gap-2 bg-red-50 border border-red-200 text-red-700 rounded-lg px-4 py-3 text-sm">
                 <AlertCircle size={18} /> Please correct the errors below and try again.
+              </div>
+            )}
+            {status === "failed" && (
+              <div role="alert" className="mb-5 flex items-start gap-2 bg-red-50 border border-red-200 text-red-700 rounded-lg px-4 py-3 text-sm">
+                <AlertCircle size={18} className="shrink-0 mt-0.5" />
+                <span>
+                  Your message was not sent. Please try again, or call{" "}
+                  <a className="underline font-semibold" href={telHref()}>{PHONE_DISPLAY}</a>.
+                </span>
               </div>
             )}
 

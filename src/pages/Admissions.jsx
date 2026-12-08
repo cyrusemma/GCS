@@ -30,6 +30,7 @@ import { useToast } from "../context/ToastContext"
 import { useData } from "../context/DataContext"
 import { admissionsYearLabel } from "../lib/academicYear"
 import { useDialog } from "../hooks/useDialog"
+import { EMAIL, PHONE_DISPLAY, telHref } from "../data/contact"
 
 const steps = [
   {
@@ -281,7 +282,7 @@ export default function Admissions() {
         message: `DOB: ${data.dob} • Area: ${data.area || "—"} • Prev School: ${data.previousSchool || "None"}`,
       })
 
-      await sendEmail("admission", {
+      const result = await sendEmail("admission", {
         ref_number: refNumber,
         form_type: "Admission Application",
         student_name: data.studentName,
@@ -298,14 +299,14 @@ export default function Admissions() {
         message: data.additional || data.medical || "—",
       })
 
-      setSubmittedData({ ...data, refNumber })
-      celebrate()
+      setSubmittedData({ ...data, refNumber, viaEmailApp: result.viaEmailApp })
+      if (result.sent) celebrate()
       reset()
     } catch (err) {
       toast({
         type: "error",
         title: "Submission failed",
-        message: "Something went wrong. Please try again or call the school office.",
+        message: `Your application was not sent. Please try again, or call ${PHONE_DISPLAY}.`,
       })
     } finally {
       setSubmitting(false)
@@ -1045,11 +1046,20 @@ export default function Admissions() {
               </div>
 
               <h3 className="font-poppins font-bold text-2xl text-crown-blue dark:text-crown-gold-light">
-                Application Successfully Received!
+                {submittedData.viaEmailApp ? "One last step: send the email" : "Application Successfully Received!"}
               </h3>
-              <p className="text-xs text-gray-500 dark:text-slate-400 mt-1">
-                Your admission reference number has been generated:
-              </p>
+              {submittedData.viaEmailApp ? (
+                <p className="text-sm text-gray-700 dark:text-slate-300 mt-2">
+                  Your email app has opened with your application addressed to {EMAIL}.{" "}
+                  <strong>Press Send there</strong> so the school receives it. If no email app opened,
+                  call or WhatsApp <a className="underline font-semibold" href={telHref()}>{PHONE_DISPLAY}</a> and
+                  quote the reference below.
+                </p>
+              ) : (
+                <p className="text-xs text-gray-500 dark:text-slate-400 mt-1">
+                  Your admission reference number has been generated:
+                </p>
+              )}
 
               <div className="my-4 py-3 px-4 bg-crown-gold/10 dark:bg-slate-900 border border-crown-gold/40 rounded-xl">
                 <span className="text-xs uppercase tracking-wider text-gray-600 dark:text-slate-400 block font-medium">
