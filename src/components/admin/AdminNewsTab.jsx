@@ -3,7 +3,7 @@ import { useDialog } from "../../hooks/useDialog"
 import { motion, AnimatePresence } from "framer-motion"
 import { Plus, Trash2, Edit3, Newspaper, Calendar, X, Eye } from "lucide-react"
 import { useData } from "../../context/DataContext"
-import { onImgError } from "../../data/images"
+import { IMAGES, onImgError } from "../../data/images"
 
 export default function AdminNewsTab() {
   const { news, addNewsItem, updateNewsItem, deleteNewsItem } = useData()
@@ -27,7 +27,7 @@ export default function AdminNewsTab() {
       title: "",
       category: "School News",
       date: new Date().toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }),
-      image: "https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=600&q=80",
+      image: IMAGES.news_1,
       excerpt: "",
       body: "",
     })

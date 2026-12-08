@@ -2,6 +2,7 @@ import { createContext, useContext, useState, useEffect } from "react"
 import { GALLERY_ITEMS, SPOTLIGHT_STORIES } from "../data/galleryData"
 import { leadership as initialLeadership, teachers as initialTeachers } from "../data/staff"
 import { news as initialNews } from "../data/news"
+import { RETIRED_STOCK_IDS } from "../data/images"
 
 const STORAGE_KEY = "gcs_cms_data_v1"
 
@@ -67,6 +68,29 @@ export function DataProvider({ children }) {
             return match?.imagePosition ? { ...upgraded, imagePosition: match.imagePosition } : upgraded
           })
         }
+        // Swap retired stock photos for today's defaults. Entries the school
+        // added itself never match a default, so their photos are untouched.
+        const isRetired = (url) => typeof url === "string" && RETIRED_STOCK_IDS.some((id) => url.includes(id))
+        const refresh = (key, field, defaults, sameItem) => {
+          if (!Array.isArray(stored[key])) return
+          stored[key] = stored[key].map((item) => {
+            const fresh = defaults.find((d) => sameItem(d, item))
+            if (!fresh) return item
+            const next = { ...item }
+            if (isRetired(item[field])) next[field] = fresh[field]
+            if (Array.isArray(item.alternateSrcs) && item.alternateSrcs.some(isRetired)) {
+              next.alternateSrcs = fresh.alternateSrcs
+            }
+            return next
+          })
+        }
+        const byId = (a, b) => a.id === b.id
+        const byName = (a, b) => a.name === b.name
+        refresh("gallery", "src", GALLERY_ITEMS, byId)
+        refresh("spotlight", "src", SPOTLIGHT_STORIES, byId)
+        refresh("news", "image", initialNews, byId)
+        refresh("leadership", "image", initialLeadership, byName)
+        refresh("teachers", "image", initialTeachers, byName)
         return { ...defaultData, ...stored }
       }
     } catch (err) {
