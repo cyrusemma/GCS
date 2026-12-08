@@ -7,7 +7,12 @@ export function useTilt({ max = 8, scale = 1.02 } = {}) {
 
   const onMouseMove = (e) => {
     const el = ref.current
-    if (!el || window.matchMedia("(pointer: coarse)").matches) return
+    if (
+      !el ||
+      window.matchMedia("(pointer: coarse)").matches ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    )
+      return
     const rect = el.getBoundingClientRect()
     const px = (e.clientX - rect.left) / rect.width
     const py = (e.clientY - rect.top) / rect.height

@@ -1,5 +1,5 @@
 import { useRef } from "react"
-import { motion, useScroll, useTransform, useSpring } from "framer-motion"
+import { motion, useScroll, useTransform, useSpring, useReducedMotion } from "framer-motion"
 import GalleryCard from "../ui/GalleryCard"
 
 export default function ParallaxGalleryGrid({ items = [], onSelectCard }) {
@@ -17,10 +17,13 @@ export default function ParallaxGalleryGrid({ items = [], onSelectCard }) {
     restDelta: 0.001,
   })
 
-  // Three contrasting parallax speeds and directions
-  const yCol1 = useTransform(smoothProgress, [0, 1], [40, -140])
-  const yCol2 = useTransform(smoothProgress, [0, 1], [-60, 100])
-  const yCol3 = useTransform(smoothProgress, [0, 1], [60, -180])
+  // Three gentle parallax speeds; flat for reduced-motion users.
+  // (Kept small so columns never drift over the sections around the grid.)
+  const reduceMotion = useReducedMotion()
+  const range = (from, to) => (reduceMotion ? [0, 0] : [from, to])
+  const yCol1 = useTransform(smoothProgress, [0, 1], range(30, -60))
+  const yCol2 = useTransform(smoothProgress, [0, 1], range(-30, 50))
+  const yCol3 = useTransform(smoothProgress, [0, 1], range(45, -80))
 
   // Partition items into 3 columns
   const col1 = items.filter((_, i) => i % 3 === 0)

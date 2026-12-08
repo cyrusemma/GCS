@@ -1,13 +1,17 @@
 import { useState, useRef, useEffect } from "react"
-import { motion } from "framer-motion"
+import { motion, useMotionValue, useSpring, useReducedMotion } from "framer-motion"
 import { ZoomIn, Sparkles, Layers } from "lucide-react"
 import { onImgError } from "../../data/images"
 
 export default function GalleryCard({ item, onClick, priority = false }) {
   const [activeImgIndex, setActiveImgIndex] = useState(0)
   const [isHovered, setIsHovered] = useState(false)
-  const [rotateX, setRotateX] = useState(0)
-  const [rotateY, setRotateY] = useState(0)
+  // Tilt lives in motion values, so mouse moves never re-render React.
+  const reduceMotion = useReducedMotion()
+  const rawX = useMotionValue(0)
+  const rawY = useMotionValue(0)
+  const rotateX = useSpring(rawX, { stiffness: 300, damping: 25 })
+  const rotateY = useSpring(rawY, { stiffness: 300, damping: 25 })
   const cardRef = useRef(null)
 
   const allImages = [item.src, ...(item.alternateSrcs || [])]
@@ -25,14 +29,14 @@ export default function GalleryCard({ item, onClick, priority = false }) {
   // Reset to original image when hover ends
   const handleMouseLeave = () => {
     setIsHovered(false)
-    setRotateX(0)
-    setRotateY(0)
+    rawX.set(0)
+    rawY.set(0)
     setActiveImgIndex(0)
   }
 
   // 3D Tilt calculation based on mouse coordinates
   const handleMouseMove = (e) => {
-    if (!cardRef.current) return
+    if (!cardRef.current || reduceMotion || window.matchMedia("(pointer: coarse)").matches) return
     const rect = cardRef.current.getBoundingClientRect()
     const x = e.clientX - rect.left
     const y = e.clientY - rect.top
@@ -42,8 +46,8 @@ export default function GalleryCard({ item, onClick, priority = false }) {
     // Max tilt angle: 7 degrees
     const rX = ((y - centerY) / centerY) * -7
     const rY = ((x - centerX) / centerX) * 7
-    setRotateX(rX)
-    setRotateY(rY)
+    rawX.set(rX)
+    rawY.set(rY)
   }
 
   return (
@@ -54,13 +58,10 @@ export default function GalleryCard({ item, onClick, priority = false }) {
       onMouseLeave={handleMouseLeave}
       style={{
         transformStyle: "preserve-3d",
-        perspective: 1000,
-      }}
-      animate={{
+        transformPerspective: 1000,
         rotateX,
         rotateY,
       }}
-      transition={{ type: "spring", stiffness: 300, damping: 25 }}
       className="relative mb-6 group select-none"
     >
       <button
@@ -76,8 +77,10 @@ export default function GalleryCard({ item, onClick, priority = false }) {
               key={`${src}-${idx}`}
               src={src}
               onError={onImgError}
-              alt={item.caption || item.title}
+              alt={activeImgIndex === idx ? item.caption || item.title : ""}
+              aria-hidden={activeImgIndex === idx ? undefined : true}
               loading={priority ? "eager" : "lazy"}
+              decoding="async"
               initial={false}
               animate={{
                 opacity: activeImgIndex === idx ? 1 : 0,
