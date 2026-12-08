@@ -96,6 +96,28 @@ html.dark ::-webkit-scrollbar-track {
   animation: pulse-ring 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
 }
 
+/* Gallery photo strips: CSS-only infinite scroll (pauses in place) */
+@keyframes marquee {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+.marquee-track {
+  animation: marquee 40s linear infinite;
+  will-change: transform;
+}
+.marquee-reverse {
+  animation-direction: reverse;
+}
+.marquee-row:hover .marquee-track,
+.marquee-row:focus-within .marquee-track {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  /* No auto-scroll: let people swipe/scroll the strip themselves */
+  .marquee-track { animation: none !important; }
+  .marquee-viewport { overflow-x: auto; }
+}
+
 /* Masonry columns for gallery */
 .masonry {
   column-gap: 1rem;
