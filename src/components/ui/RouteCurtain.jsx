@@ -14,6 +14,7 @@ export default function RouteCurtain() {
       first.current = false
       return
     }
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
     setSweeping(true)
     const timer = setTimeout(() => setSweeping(false), 800)
     return () => clearTimeout(timer)

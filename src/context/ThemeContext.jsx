@@ -4,7 +4,12 @@ const ThemeContext = createContext({ theme: "light", toggleTheme: () => {} })
 
 function getInitialTheme() {
   if (typeof window === "undefined") return "light"
-  const stored = localStorage.getItem("gcs-theme")
+  let stored = null
+  try {
+    stored = localStorage.getItem("gcs-theme")
+  } catch {
+    /* storage blocked */
+  }
   if (stored === "light" || stored === "dark") return stored
   return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"
 }
@@ -16,7 +21,11 @@ export function ThemeProvider({ children }) {
     const root = document.documentElement
     if (theme === "dark") root.classList.add("dark")
     else root.classList.remove("dark")
-    localStorage.setItem("gcs-theme", theme)
+    try {
+      localStorage.setItem("gcs-theme", theme)
+    } catch {
+      /* storage blocked */
+    }
   }, [theme])
 
   const toggleTheme = () => setTheme((t) => (t === "dark" ? "light" : "dark"))
