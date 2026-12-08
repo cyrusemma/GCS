@@ -4,10 +4,10 @@ import { motion } from "framer-motion"
 export default function SectionTitle({ title, subtitle, light = false, center = true }) {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 30 }}
+      initial={{ opacity: 0, y: 16 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
-      transition={{ duration: 0.5 }}
+      transition={{ duration: 0.4, ease: "easeOut" }}
       className={`mb-10 ${center ? "text-center mx-auto" : "text-left"} max-w-2xl`}
     >
       <span

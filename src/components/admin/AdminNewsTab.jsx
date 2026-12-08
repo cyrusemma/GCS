@@ -1,12 +1,14 @@
 import { useState } from "react"
+import { useDialog } from "../../hooks/useDialog"
 import { motion, AnimatePresence } from "framer-motion"
 import { Plus, Trash2, Edit3, Newspaper, Calendar, X, Eye } from "lucide-react"
 import { useData } from "../../context/DataContext"
-import { onImgError } from "../../data/images"
+import { IMAGES, onImgError } from "../../data/images"
 
 export default function AdminNewsTab() {
   const { news, addNewsItem, updateNewsItem, deleteNewsItem } = useData()
   const [isModalOpen, setIsModalOpen] = useState(false)
+  const dialogRef = useDialog(isModalOpen, () => setIsModalOpen(false))
   const [editingItem, setEditingItem] = useState(null)
   const [searchQuery, setSearchQuery] = useState("")
 
@@ -25,7 +27,7 @@ export default function AdminNewsTab() {
       title: "",
       category: "School News",
       date: new Date().toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }),
-      image: "https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=600&q=80",
+      image: IMAGES.news_1,
       excerpt: "",
       body: "",
     })
@@ -173,6 +175,11 @@ export default function AdminNewsTab() {
         {isModalOpen && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
             <motion.div
+              ref={dialogRef}
+              role="dialog"
+              aria-modal="true"
+              aria-label="Edit item"
+              tabIndex={-1}
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}

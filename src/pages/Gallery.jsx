@@ -15,6 +15,7 @@ import SEO from "../components/ui/SEO"
 import { useData } from "../context/DataContext"
 import { GALLERY_CATEGORIES } from "../data/galleryData"
 import { onImgError } from "../data/images"
+import { useDialog } from "../hooks/useDialog"
 
 export default function Gallery() {
   const { gallery, spotlight } = useData()
@@ -35,6 +36,7 @@ export default function Gallery() {
   const closeLightbox = () => {
     setActiveLightbox(null)
   }
+  const lightboxRef = useDialog(Boolean(activeLightbox), closeLightbox)
 
   const getCurrentImageSrc = () => {
     if (!activeLightbox) return ""
@@ -72,7 +74,6 @@ export default function Gallery() {
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (!activeLightbox) return
-      if (e.key === "Escape") closeLightbox()
       if (e.key === "ArrowRight") showNextImage()
       if (e.key === "ArrowLeft") showPrevImage()
     }
@@ -101,13 +102,13 @@ export default function Gallery() {
           <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-14">
             <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-crown-gold/15 text-crown-blue dark:text-crown-gold border border-crown-gold/30 mb-3">
               <Sparkles size={14} className="text-crown-gold" />
-              Kinetic Visual Journey
+              Photo Gallery
             </span>
             <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-crown-blue dark:text-white tracking-tight">
               Life at Golden Crown
             </h2>
             <p className="mt-3 text-sm sm:text-base text-gray-600 dark:text-slate-300">
-              Immerse yourself in our classroom discoveries, athletic victories, and vibrant campus milestones through our flowing visual ribbons.
+              Classroom discoveries, sports days, cultural celebrations and campus milestones at Golden Crown School.
             </p>
           </div>
 
@@ -184,6 +185,11 @@ export default function Gallery() {
             exit={{ opacity: 0 }}
             className="fixed inset-0 z-50 flex items-center justify-center bg-black/95 backdrop-blur-xl p-3 sm:p-6"
             onClick={closeLightbox}
+            ref={lightboxRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label={activeLightbox.item.title || "Photo viewer"}
+            tabIndex={-1}
           >
             {/* Top Lightbox Bar */}
             <div

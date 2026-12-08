@@ -27,6 +27,20 @@ import AdminSubmissionsTab from "../components/admin/AdminSubmissionsTab"
 
 const ADMIN_AUTH_KEY = "gcs_admin_auth_session"
 
+// Admin credentials come from build-time env vars; nothing is hard-coded.
+// VITE_ADMIN_EMAIL is the login email and VITE_ADMIN_PASSWORD_SHA256 is the
+// SHA-256 hex of the password (see .env.example for how to make it).
+// This only keeps casual visitors out: it is not real security, because a
+// static site cannot keep a secret. Use a proper backend before relying on it.
+const ADMIN_EMAIL = (import.meta.env.VITE_ADMIN_EMAIL || "").trim().toLowerCase()
+const ADMIN_PASSWORD_SHA256 = (import.meta.env.VITE_ADMIN_PASSWORD_SHA256 || "").trim().toLowerCase()
+const ADMIN_CONFIGURED = Boolean(ADMIN_EMAIL && ADMIN_PASSWORD_SHA256)
+
+async function sha256Hex(text) {
+  const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text))
+  return [...new Uint8Array(bytes)].map((b) => b.toString(16).padStart(2, "0")).join("")
+}
+
 export default function Admin() {
   const { gallery, teachers, leadership, news, submissions } = useData()
   const [isAuthenticated, setIsAuthenticated] = useState(() => {
@@ -42,18 +56,17 @@ export default function Admin() {
   // Active dashboard tab
   const [currentTab, setCurrentTab] = useState("gallery") // "gallery" | "staff" | "news" | "submissions" | "settings"
 
-  const handleLogin = (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault()
-    // Default demo credentials or simple staff access
-    if (
-      (email.toLowerCase() === "admin@goldencrown.edu.gh" || email.toLowerCase() === "admin" || email === "") &&
-      (password === "crown2024" || password === "admin" || password === "2004")
-    ) {
+    if (!ADMIN_CONFIGURED) return
+    const hash = await sha256Hex(password)
+    if (email.trim().toLowerCase() === ADMIN_EMAIL && hash === ADMIN_PASSWORD_SHA256) {
       sessionStorage.setItem(ADMIN_AUTH_KEY, "true")
       setIsAuthenticated(true)
       setErrorMsg("")
+      setPassword("")
     } else {
-      setErrorMsg("Invalid credentials. Demo password: crown2024 or 2004")
+      setErrorMsg("Incorrect email or password.")
     }
   }
 
@@ -66,8 +79,8 @@ export default function Admin() {
   if (!isAuthenticated) {
     return (
       <>
-        <SEO title="Admin CMS Login" path="/admin" description="Administrative portal for Golden Crown School." />
-        <div className="min-h-screen bg-crown-white dark:bg-[#070d1d] flex items-center justify-center p-4">
+        <SEO title="Admin CMS Login" path="/admin" description="Administrative portal for Golden Crown School." noindex />
+        <div className="min-h-screen pt-24 bg-crown-white dark:bg-[#070d1d] flex items-center justify-center p-4">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -91,20 +104,30 @@ export default function Admin() {
               </p>
             </div>
 
+            {!ADMIN_CONFIGURED && (
+              <div role="status" className="mb-4 p-3 rounded-xl bg-crown-gold/15 text-crown-blue-dark dark:text-crown-gold-light text-xs font-medium border border-crown-gold/40">
+                Admin sign-in is not set up on this website yet. The site owner needs to add the
+                admin email and password settings before anyone can sign in.
+              </div>
+            )}
+
             {errorMsg && (
-              <div className="mb-4 p-3 rounded-xl bg-red-50 dark:bg-red-950/40 text-red-600 dark:text-red-400 text-xs font-semibold border border-red-200 dark:border-red-900">
+              <div role="alert" className="mb-4 p-3 rounded-xl bg-red-50 dark:bg-red-950/40 text-red-600 dark:text-red-400 text-xs font-semibold border border-red-200 dark:border-red-900">
                 {errorMsg}
               </div>
             )}
 
             <form onSubmit={handleLogin} className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-gray-700 dark:text-slate-300 mb-1">
-                  Admin Email / Username
+                <label htmlFor="admin-email" className="block text-xs font-semibold uppercase tracking-wider text-gray-700 dark:text-slate-300 mb-1">
+                  Admin Email
                 </label>
                 <input
-                  type="text"
-                  placeholder="admin@goldencrown.edu.gh"
+                  id="admin-email"
+                  type="email"
+                  required
+                  autoComplete="username"
+                  disabled={!ADMIN_CONFIGURED}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="w-full px-4 py-3 rounded-xl text-sm bg-gray-50 dark:bg-slate-800 border border-gray-200 dark:border-slate-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-crown-blue"
@@ -112,14 +135,16 @@ export default function Admin() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-gray-700 dark:text-slate-300 mb-1">
-                  Admin Password / PIN
+                <label htmlFor="admin-password" className="block text-xs font-semibold uppercase tracking-wider text-gray-700 dark:text-slate-300 mb-1">
+                  Admin Password
                 </label>
                 <div className="relative">
                   <input
+                    id="admin-password"
                     type={showPw ? "text" : "password"}
                     required
-                    placeholder="Enter password (e.g. crown2024)"
+                    autoComplete="current-password"
+                    disabled={!ADMIN_CONFIGURED}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     className="w-full px-4 py-3 rounded-xl text-sm bg-gray-50 dark:bg-slate-800 border border-gray-200 dark:border-slate-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-crown-blue pr-10"
@@ -127,6 +152,7 @@ export default function Admin() {
                   <button
                     type="button"
                     onClick={() => setShowPw(!showPw)}
+                    aria-label={showPw ? "Hide password" : "Show password"}
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-white"
                   >
                     {showPw ? <EyeOff size={18} /> : <Eye size={18} />}
@@ -136,15 +162,13 @@ export default function Admin() {
 
               <button
                 type="submit"
-                className="w-full py-3.5 rounded-xl bg-crown-blue hover:bg-crown-blue-light text-white font-bold text-sm shadow-lg transition-all active:scale-[0.98] mt-2"
+                disabled={!ADMIN_CONFIGURED}
+                className="disabled:opacity-50 disabled:cursor-not-allowed w-full py-3.5 rounded-xl bg-crown-blue hover:bg-crown-blue-light text-white font-bold text-sm shadow-lg transition-all active:scale-[0.98] mt-2"
               >
                 Sign In to CMS Dashboard
               </button>
 
               <div className="pt-4 text-center border-t border-gray-100 dark:border-slate-800">
-                <p className="text-[11px] text-gray-400">
-                  Demo Credentials: Password <code className="bg-gray-100 dark:bg-slate-800 px-1.5 py-0.5 rounded font-bold text-crown-blue dark:text-crown-gold">crown2024</code> or <code className="bg-gray-100 dark:bg-slate-800 px-1.5 py-0.5 rounded font-bold text-crown-blue dark:text-crown-gold">2004</code>
-                </p>
                 <Link
                   to="/"
                   className="inline-flex items-center gap-1 text-xs text-crown-blue dark:text-crown-gold hover:underline mt-3"
@@ -162,12 +186,12 @@ export default function Admin() {
   // Admin Dashboard Interface
   return (
     <>
-      <SEO title="School CMS & Admin Dashboard" path="/admin" description="Admin dashboard for Golden Crown School." />
+      <SEO title="School CMS & Admin Dashboard" path="/admin" description="Admin dashboard for Golden Crown School." noindex />
 
-      <div className="min-h-screen bg-gray-50 dark:bg-[#070d1d] text-gray-900 dark:text-white">
+      <div className="min-h-screen pt-16 lg:pt-20 bg-gray-50 dark:bg-[#070d1d] text-gray-900 dark:text-white">
         
         {/* Top Navigation Bar */}
-        <header className="sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-gray-200/80 dark:border-slate-800 px-4 sm:px-8 py-3.5 flex items-center justify-between">
+        <header className="sticky top-16 lg:top-20 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-gray-200/80 dark:border-slate-800 px-4 sm:px-8 py-3.5 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <img
               src={ASSETS.badge}
@@ -205,6 +229,16 @@ export default function Admin() {
             </button>
           </div>
         </header>
+
+        <div role="note" className="mx-4 sm:mx-8 mt-4 p-3.5 rounded-xl bg-crown-gold/15 border border-crown-gold/40 text-sm text-crown-blue-dark dark:text-crown-gold-light flex items-start gap-2">
+          <Lock size={16} className="shrink-0 mt-0.5" />
+          <span>
+            <strong>Changes here are saved in this browser only.</strong> Visitors to the website will
+            not see them, and form submissions listed here are only those sent from this browser.
+            Use Settings &rarr; Export to keep a backup. Publishing changes for everyone needs an
+            online database.
+          </span>
+        </div>
 
         {/* Dashboard Content Container */}
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">

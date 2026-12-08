@@ -6,7 +6,7 @@ import SectionTitle from "../components/ui/SectionTitle"
 import SEO from "../components/ui/SEO"
 import { onImgError } from "../data/images"
 import { divisions, coreSubjects, gradingScale } from "../data/academics"
-import { academicCalendar, currentTermName } from "../data/events"
+import { academicCalendar, currentTermName, isTermInProgress } from "../data/events"
 
 const termColors = {
   blue: { bar: "bg-crown-blue", text: "text-crown-blue dark:text-crown-gold-light", ring: "border-crown-blue" },
@@ -146,7 +146,7 @@ export default function Academics() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <SectionTitle
             title={`Academic Calendar ${academicCalendar.year}`}
-            subtitle="Key dates and events across all three terms."
+            subtitle="Key dates across all three terms. Dates are provisional — please confirm with the school office."
           />
           <div className="grid md:grid-cols-3 gap-6">
             {academicCalendar.terms.map((term) => {
@@ -167,12 +167,12 @@ export default function Academics() {
                   </div>
                   {isCurrent && (
                     <span className="absolute top-3 right-3 bg-white dark:bg-slate-800 text-crown-blue dark:text-crown-gold-light text-[10px] font-bold uppercase px-2 py-1 rounded-full shadow">
-                      Current Term
+                      {isTermInProgress ? "Current Term" : "Next Term"}
                     </span>
                   )}
                   <ul className="p-5 space-y-3">
                     {term.events.map((ev) => (
-                      <li key={ev.label} className="flex items-start gap-3 text-sm">
+                      <li key={`${ev.label}-${ev.date}`} className="flex items-start gap-3 text-sm">
                         <span className={`shrink-0 font-semibold ${c.text} w-14`}>{ev.date}</span>
                         <span className="text-gray-700 dark:text-slate-300">{ev.label}</span>
                       </li>

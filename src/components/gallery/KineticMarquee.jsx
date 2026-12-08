@@ -1,10 +1,8 @@
 import { useState } from "react"
-import { motion } from "framer-motion"
 import { ZoomIn, Sparkles, Pause, Play } from "lucide-react"
 import { onImgError } from "../../data/images"
 
 export default function KineticMarquee({ items = [], onSelectCard }) {
-  const [hoveredRow, setHoveredRow] = useState(null)
   const [isGlobalPaused, setIsGlobalPaused] = useState(false)
 
   // Partition items into 4 distinct thematic strips
@@ -12,16 +10,20 @@ export default function KineticMarquee({ items = [], onSelectCard }) {
   const rows = Array.from({ length: chunkCount }, (_, i) => {
     // Select items for this row, fallback to cyclic distribution
     const rowItems = items.filter((_, idx) => idx % chunkCount === i)
-    // If fewer items, double them so the loop is always seamless and long
-    return [...rowItems, ...rowItems, ...rowItems, ...rowItems]
+    // Four copies so the strip is always wider than the screen; the track
+    // scrolls by half its width (two copies), so the loop is seamless.
+    return [...rowItems, ...rowItems, ...rowItems, ...rowItems].map((item, copyIdx) => ({
+      item,
+      isCopy: copyIdx >= rowItems.length,
+    }))
   })
 
   // Row configurations: alternating directions and slightly varying speeds for natural parallax flow
   const rowConfigs = [
-    { label: "Campus & Academics", dir: "left", duration: 42, icon: "🏛️" },
-    { label: "Sports & Athletics", dir: "right", duration: 48, icon: "⚽" },
-    { label: "Culture & Creative Arts", dir: "left", duration: 38, icon: "🎨" },
-    { label: "STEM, Innovation & Milestones", dir: "right", duration: 45, icon: "🎓" },
+    { label: "Campus & Academics", dir: "left", duration: 42 },
+    { label: "Sports & Athletics", dir: "right", duration: 48 },
+    { label: "Culture & Creative Arts", dir: "left", duration: 38 },
+    { label: "STEM, Innovation & Milestones", dir: "right", duration: 45 },
   ]
 
   return (
@@ -31,7 +33,7 @@ export default function KineticMarquee({ items = [], onSelectCard }) {
         <div className="flex items-center gap-2">
           <span className="inline-block w-2 h-2 rounded-full bg-crown-gold animate-pulse" />
           <span className="text-xs sm:text-sm font-semibold text-gray-600 dark:text-slate-300">
-            4-Band Kinetic Ribbon Flow • Hover any photo to pause
+            Tap any photo to view it
           </span>
         </div>
 
@@ -53,45 +55,33 @@ export default function KineticMarquee({ items = [], onSelectCard }) {
       <div className="space-y-6 sm:space-y-8">
         {rows.map((rowItems, rowIndex) => {
           const config = rowConfigs[rowIndex]
-          const isRowPaused = isGlobalPaused || hoveredRow === rowIndex
-          const isLeft = config.dir === "left"
 
           return (
             <div
               key={`ribbon-row-${rowIndex}`}
-              onMouseEnter={() => setHoveredRow(rowIndex)}
-              onMouseLeave={() => setHoveredRow(null)}
-              className="relative"
+              className="marquee-row relative"
             >
               {/* Optional Row Label Pill */}
               <div className="mb-2 pl-4 sm:pl-6 flex items-center gap-1.5">
-                <span className="text-xs">{config.icon}</span>
                 <span className="text-[11px] font-semibold uppercase tracking-wider text-gray-400 dark:text-slate-500">
                   {config.label}
                 </span>
               </div>
 
               {/* Scrolling Ribbon Track */}
-              <motion.div
-                animate={{
-                  x: isRowPaused
-                    ? undefined
-                    : isLeft
-                    ? ["0%", "-50%"]
-                    : ["-50%", "0%"],
+              {/* Scrolls on the GPU with CSS; hovering or focusing a row pauses it in place */}
+              <div className="marquee-viewport">
+              <div
+                className={`marquee-track flex gap-4 sm:gap-6 w-max ${config.dir === "right" ? "marquee-reverse" : ""}`}
+                style={{
+                  animationDuration: `${config.duration}s`,
+                  animationPlayState: isGlobalPaused ? "paused" : undefined,
                 }}
-                transition={{
-                  x: {
-                    repeat: Infinity,
-                    repeatType: "loop",
-                    duration: config.duration,
-                    ease: "linear",
-                  },
-                }}
-                className="flex gap-4 sm:gap-6 w-max"
               >
-                {rowItems.map((item, itemIdx) => (
+                {rowItems.map(({ item, isCopy }, itemIdx) => (
                   <button
+                    aria-hidden={isCopy || undefined}
+                    tabIndex={isCopy ? -1 : undefined}
                     key={`strip-${rowIndex}-${item.id || itemIdx}-${itemIdx}`}
                     onClick={() => onSelectCard && onSelectCard(item, 0)}
                     aria-label={`View photo ${item.title || item.caption}`}
@@ -129,7 +119,8 @@ export default function KineticMarquee({ items = [], onSelectCard }) {
                     </div>
                   </button>
                 ))}
-              </motion.div>
+              </div>
+              </div>
             </div>
           )
         })}

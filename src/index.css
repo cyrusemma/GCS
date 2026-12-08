@@ -6,6 +6,34 @@ html {
   scroll-behavior: smooth;
 }
 
+/* Full-height hero that is not cut off by mobile browser toolbars */
+.hero-height {
+  min-height: 100vh;
+  min-height: 100svh;
+}
+
+/* Slow zoom on the hero photo: transform only, so it stays on the GPU */
+@keyframes hero-kenburns {
+  from { transform: scale(1.12); }
+  to { transform: scale(1); }
+}
+.hero-kenburns {
+  animation: hero-kenburns 18s ease-out both;
+}
+
+/* Dashed ring around the hero badge */
+@keyframes hero-spin {
+  to { transform: rotate(360deg); }
+}
+.hero-spin {
+  animation: hero-spin 60s linear infinite;
+}
+
+/* Keep #section targets clear of the fixed navbar */
+[id] {
+  scroll-margin-top: 6rem;
+}
+
 body {
   margin: 0;
   font-family: 'Poppins', sans-serif;
@@ -66,6 +94,45 @@ html.dark ::-webkit-scrollbar-track {
 }
 .pulse-ring {
   animation: pulse-ring 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+}
+
+/* Gallery photo strips: CSS-only infinite scroll (pauses in place) */
+@keyframes marquee {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+.marquee-track {
+  animation: marquee 40s linear infinite;
+  will-change: transform;
+}
+.marquee-reverse {
+  animation-direction: reverse;
+}
+.marquee-row:hover .marquee-track,
+.marquee-row:focus-within .marquee-track {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  /* No auto-scroll: let people swipe/scroll the strip themselves */
+  .marquee-track { animation: none !important; }
+  .marquee-viewport { overflow-x: auto; }
+}
+
+/* Gallery spotlight autoplay bar (5.5s per slide) */
+@keyframes spotlight-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+.spotlight-progress {
+  animation: spotlight-progress 5.5s linear forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  /* It is a timer, so keep its real length (only used if Play is pressed) */
+  .spotlight-progress { animation-duration: 5.5s !important; }
+}
+.group:hover .spotlight-progress,
+.group:focus-within .spotlight-progress {
+  animation-play-state: paused;
 }
 
 /* Masonry columns for gallery */

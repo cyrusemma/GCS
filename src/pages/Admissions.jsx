@@ -28,6 +28,9 @@ import { sendEmail } from "../lib/email"
 import { celebrate } from "../lib/confetti"
 import { useToast } from "../context/ToastContext"
 import { useData } from "../context/DataContext"
+import { admissionsYearLabel } from "../lib/academicYear"
+import { useDialog } from "../hooks/useDialog"
+import { EMAIL, PHONE_DISPLAY, telHref } from "../data/contact"
 
 const steps = [
   {
@@ -164,13 +167,41 @@ const classOptions = [
   "JHS 1", "JHS 2", "JHS 3",
 ]
 
+// Drawn swatch of the gold-check uniform. A stock photo would show some
+// other school's uniform, so this stands in until real photos are added.
+function UniformSwatch({ uniform }) {
+  const check = {
+    backgroundColor: "#e9b530",
+    backgroundImage:
+      "linear-gradient(90deg, rgba(255,255,255,.42) 50%, transparent 50%), linear-gradient(rgba(255,255,255,.42) 50%, transparent 50%)",
+    backgroundSize: "18px 18px",
+  }
+  const dress = uniform.bottom.includes("dress")
+  return (
+    <div className="absolute inset-0 flex flex-col" role="img" aria-label={`${uniform.title}: ${uniform.desc}`}>
+      <div className="flex-1" style={check} />
+      <div
+        className="h-[38%] flex items-center justify-center text-[11px] font-semibold tracking-wide uppercase text-white/90"
+        style={dress ? check : { backgroundColor: "#6b4226" }}
+      >
+        {!dress && uniform.bottom}
+      </div>
+      <img
+        src={ASSETS.badgeSmall}
+        alt=""
+        className="absolute top-3 left-3 h-10 w-10 rounded-full bg-white p-0.5 shadow"
+      />
+    </div>
+  )
+}
+
 const uniforms = [
   {
     id: "boys-primary",
     title: "Boys (Nursery–Primary)",
     desc: "Golden Crown checked patterned shirt with classic brown shorts.",
     price: "GHC 250.00 per set",
-    image: IMAGES.uniform_boys_primary,
+    bottom: "Brown shorts",
     schedule: "Mondays to Thursdays",
   },
   {
@@ -178,7 +209,7 @@ const uniforms = [
     title: "Girls (Nursery–Primary)",
     desc: "Golden/yellow checked patterned dress or pinafore.",
     price: "GHC 250.00 per set",
-    image: IMAGES.uniform_girls_primary,
+    bottom: "Gold check dress",
     schedule: "Mondays to Thursdays",
   },
   {
@@ -186,7 +217,7 @@ const uniforms = [
     title: "Boys (JHS 1–3)",
     desc: "Golden checked formal shirt paired with tailored brown trousers.",
     price: "GHC 300.00 per set",
-    image: IMAGES.uniform_boys_jhs,
+    bottom: "Brown trousers",
     schedule: "Mondays to Thursdays",
   },
   {
@@ -194,20 +225,30 @@ const uniforms = [
     title: "Girls (JHS 1–3)",
     desc: "Golden checked formal blouse with pleated brown skirt.",
     price: "GHC 300.00 per set",
-    image: IMAGES.uniform_girls_jhs,
+    bottom: "Brown pleated skirt",
     schedule: "Mondays to Thursdays",
   },
 ]
 
-function Field({ label, error, children, required }) {
+// Wraps a single input in its <label>. For a set of radios/checkboxes pass
+// `group`, which renders a labelled group instead (labels cannot be nested).
+function Field({ label, error, children, required, group = false }) {
+  const Wrapper = group ? "div" : "label"
+  const heading = (
+    <span className="text-sm font-medium text-gray-700 dark:text-slate-300">
+      {label} {required && <span className="text-red-500" aria-hidden="true">*</span>}
+    </span>
+  )
   return (
-    <label className="block">
-      <span className="text-sm font-medium text-gray-700 dark:text-slate-300">
-        {label} {required && <span className="text-red-500">*</span>}
-      </span>
+    <Wrapper className="block" {...(group ? { role: "group", "aria-label": label } : {})}>
+      {heading}
       <div className="mt-1">{children}</div>
-      {error && <span className="text-xs text-red-500 mt-1 block">{error.message}</span>}
-    </label>
+      {error && (
+        <span role="alert" className="text-xs text-red-500 mt-1 block">
+          {error.message}
+        </span>
+      )}
+    </Wrapper>
   )
 }
 
@@ -227,6 +268,13 @@ export default function Admissions() {
   const { addSubmission } = useData()
 
   const watchClass = watch("classApplying")
+
+  // Only one pop-up is open at a time; Escape closes the top-most one.
+  const dialogRef = useDialog(Boolean(submittedData || activeModal || selectedUniform), () => {
+    if (selectedUniform) setSelectedUniform(null)
+    else if (submittedData) setSubmittedData(null)
+    else setActiveModal(null)
+  })
 
   const handleSmoothScroll = (selector) => {
     const el = document.querySelector(selector)
@@ -262,7 +310,7 @@ export default function Admissions() {
         message: `DOB: ${data.dob} • Area: ${data.area || "—"} • Prev School: ${data.previousSchool || "None"}`,
       })
 
-      await sendEmail("admission", {
+      const result = await sendEmail("admission", {
         ref_number: refNumber,
         form_type: "Admission Application",
         student_name: data.studentName,
@@ -279,14 +327,14 @@ export default function Admissions() {
         message: data.additional || data.medical || "—",
       })
 
-      setSubmittedData({ ...data, refNumber })
-      celebrate()
+      setSubmittedData({ ...data, refNumber, viaEmailApp: result.viaEmailApp })
+      if (result.sent) celebrate()
       reset()
     } catch (err) {
       toast({
         type: "error",
         title: "Submission failed",
-        message: "Something went wrong. Please try again or call the school office.",
+        message: `Your application was not sent. Please try again, or call ${PHONE_DISPLAY}.`,
       })
     } finally {
       setSubmitting(false)
@@ -298,11 +346,11 @@ export default function Admissions() {
       <SEO
         title="Admissions & Enrolment"
         path="/admissions"
-        description="Apply to Golden Crown School, Lashibi. Admissions open for 2025/2026 academic year. View step-by-step process, fee schedule, uniform guidelines, and apply online."
+        description={`Apply to Golden Crown School, Lashibi. Admissions open for the ${admissionsYearLabel()} academic year. View step-by-step process, fee schedule, uniform guidelines, and apply online.`}
       />
       <PageBanner
         title="Admissions & Enrolment"
-        subtitle="Join our close-knit academic family. Admissions are currently open for 2025/2026."
+        subtitle={`Join our close-knit academic family. Admissions are currently open for ${admissionsYearLabel()}.`}
         breadcrumb="Admissions"
       />
 
@@ -311,7 +359,7 @@ export default function Admissions() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-2 text-sm text-crown-blue dark:text-crown-gold font-medium">
             <Sparkles size={18} className="text-crown-gold shrink-0" />
-            <span>Enrolment for 2025/2026 in progress • Creche to JHS 3</span>
+            <span>Enrolment for {admissionsYearLabel()} in progress • Creche to JHS 3</span>
           </div>
           <div className="flex items-center gap-2.5">
             <button
@@ -704,13 +752,7 @@ export default function Admissions() {
                 className="bg-white dark:bg-slate-800 rounded-2xl overflow-hidden border border-gray-200 dark:border-slate-700 shadow-sm hover:shadow-md transition-all flex flex-col cursor-pointer group"
               >
                 <div className="relative h-40 overflow-hidden">
-                  <img
-                    src={uniform.image}
-                    onError={onImgError}
-                    alt={uniform.title}
-                    loading="lazy"
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                  />
+                  <UniformSwatch uniform={uniform} />
                   <div className="absolute inset-0 bg-gradient-to-t from-crown-blue-dark/80 via-transparent to-transparent" />
                   <span className="absolute bottom-3 right-3 text-xs bg-crown-gold text-crown-blue-dark px-2.5 py-1 rounded-full font-bold shadow">
                     {uniform.price.split(" ")[1]} GHC
@@ -789,7 +831,7 @@ export default function Admissions() {
                     {...register("dob", { required: "Date of birth is required" })}
                   />
                 </Field>
-                <Field label="Gender" required error={errors.gender}>
+                <Field label="Gender" required group error={errors.gender}>
                   <div className="flex gap-6 pt-2">
                     <label className="flex items-center gap-2 text-sm text-gray-700 dark:text-slate-300 cursor-pointer">
                       <input type="radio" value="Male" {...register("gender", { required: "Select a gender" })} /> Male
@@ -1006,6 +1048,11 @@ export default function Admissions() {
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.9, opacity: 0 }}
               onClick={(e) => e.stopPropagation()}
+              ref={dialogRef}
+              role="dialog"
+              aria-modal="true"
+              aria-label="Application received"
+              tabIndex={-1}
               className="relative bg-white dark:bg-slate-800 rounded-3xl shadow-2xl max-w-lg w-full p-6 sm:p-8 text-center border border-crown-gold/30"
             >
               <button
@@ -1021,11 +1068,20 @@ export default function Admissions() {
               </div>
 
               <h3 className="font-poppins font-bold text-2xl text-crown-blue dark:text-crown-gold-light">
-                Application Successfully Received!
+                {submittedData.viaEmailApp ? "One last step: send the email" : "Application Successfully Received!"}
               </h3>
-              <p className="text-xs text-gray-500 dark:text-slate-400 mt-1">
-                Your admission reference number has been generated:
-              </p>
+              {submittedData.viaEmailApp ? (
+                <p className="text-sm text-gray-700 dark:text-slate-300 mt-2">
+                  Your email app has opened with your application addressed to {EMAIL}.{" "}
+                  <strong>Press Send there</strong> so the school receives it. If no email app opened,
+                  call or WhatsApp <a className="underline font-semibold" href={telHref()}>{PHONE_DISPLAY}</a> and
+                  quote the reference below.
+                </p>
+              ) : (
+                <p className="text-xs text-gray-500 dark:text-slate-400 mt-1">
+                  Your admission reference number has been generated:
+                </p>
+              )}
 
               <div className="my-4 py-3 px-4 bg-crown-gold/10 dark:bg-slate-900 border border-crown-gold/40 rounded-xl">
                 <span className="text-xs uppercase tracking-wider text-gray-600 dark:text-slate-400 block font-medium">
@@ -1080,6 +1136,11 @@ export default function Admissions() {
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.9, opacity: 0 }}
               onClick={(e) => e.stopPropagation()}
+              ref={dialogRef}
+              role="dialog"
+              aria-modal="true"
+              aria-label="Printable admission form"
+              tabIndex={-1}
               className="relative bg-white dark:bg-slate-900 rounded-3xl shadow-2xl max-w-2xl w-full p-6 sm:p-8 max-h-[90vh] overflow-y-auto border border-crown-gold/30"
             >
               <button
@@ -1189,6 +1250,11 @@ export default function Admissions() {
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.9, opacity: 0 }}
               onClick={(e) => e.stopPropagation()}
+              ref={dialogRef}
+              role="dialog"
+              aria-modal="true"
+              aria-label="Entrance assessment guide"
+              tabIndex={-1}
               className="relative bg-white dark:bg-slate-900 rounded-3xl shadow-2xl max-w-lg w-full p-6 sm:p-8 border border-crown-gold/30"
             >
               <button
@@ -1267,6 +1333,11 @@ export default function Admissions() {
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.9, opacity: 0 }}
               onClick={(e) => e.stopPropagation()}
+              ref={dialogRef}
+              role="dialog"
+              aria-modal="true"
+              aria-label="Admission timelines"
+              tabIndex={-1}
               className="relative bg-white dark:bg-slate-900 rounded-3xl shadow-2xl max-w-lg w-full p-6 sm:p-8 border border-crown-gold/30"
             >
               <button
@@ -1331,6 +1402,11 @@ export default function Admissions() {
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.9, opacity: 0 }}
               onClick={(e) => e.stopPropagation()}
+              ref={dialogRef}
+              role="dialog"
+              aria-modal="true"
+              aria-label="Uniform details"
+              tabIndex={-1}
               className="relative bg-white dark:bg-slate-900 rounded-3xl shadow-2xl max-w-md w-full overflow-hidden border border-crown-gold/30"
             >
               <button
@@ -1342,12 +1418,7 @@ export default function Admissions() {
               </button>
 
               <div className="h-56 relative overflow-hidden">
-                <img
-                  src={selectedUniform.image}
-                  onError={onImgError}
-                  alt={selectedUniform.title}
-                  className="w-full h-full object-cover"
-                />
+                <UniformSwatch uniform={selectedUniform} />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
                 <div className="absolute bottom-4 left-4 right-4 text-white">
                   <span className="text-xs bg-crown-gold text-crown-blue-dark font-bold px-2.5 py-0.5 rounded-full">

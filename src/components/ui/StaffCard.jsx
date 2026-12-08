@@ -1,4 +1,4 @@
-import { onImgError } from "../../data/images"
+import Avatar from "./Avatar"
 import { useTilt } from "../../hooks/useTilt"
 
 export default function StaffCard({ person, large = false }) {
@@ -9,12 +9,12 @@ export default function StaffCard({ person, large = false }) {
       className="bg-white dark:bg-slate-800 rounded-xl overflow-hidden shadow-sm border border-gray-100 dark:border-slate-700 text-center"
     >
       <div className={`overflow-hidden ${large ? "h-60" : "h-44"}`}>
-        <img
+        <Avatar
+          name={person.name}
           src={person.image}
-          onError={onImgError}
-          alt={person.name}
-          loading="lazy"
-          className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
+          position={person.imagePosition || "50% 50%"}
+          textClassName={large ? "text-5xl" : "text-4xl"}
+          className="w-full h-full transition-transform duration-500 hover:scale-105"
         />
       </div>
       <div className="p-4">

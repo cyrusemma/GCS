@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { Link, useNavigate } from "react-router-dom"
+import { Link } from "react-router-dom"
 import { motion } from "framer-motion"
 import { Eye, EyeOff, ClipboardList, CreditCard, Bell, ArrowRight, ShieldCheck } from "lucide-react"
 import SEO from "../components/ui/SEO"
@@ -8,17 +8,12 @@ import { ASSETS, onImgError } from "../data/images"
 const roles = ["Student", "Parent", "Staff"]
 
 export default function Portal() {
-  const navigate = useNavigate()
   const [role, setRole] = useState("Student")
   const [showPw, setShowPw] = useState(false)
   const [notice, setNotice] = useState("")
 
   const handleLogin = (e) => {
     e.preventDefault()
-    if (role === "Staff") {
-      navigate("/admin")
-      return
-    }
     setNotice("The online student/parent portal is coming soon. Thank you for your patience!")
   }
 
@@ -77,10 +72,23 @@ export default function Portal() {
               </div>
             )}
 
+            {role === "Staff" ? (
+              <div className="space-y-4">
+                <p className="text-sm text-gray-600 dark:text-slate-300">
+                  Staff manage website content from the staff sign-in page.
+                </p>
+                <Link
+                  to="/admin"
+                  className="w-full inline-flex items-center justify-center gap-2 bg-crown-gold hover:bg-crown-gold-light text-crown-blue-dark font-semibold py-3 rounded-full transition-colors"
+                >
+                  Continue to Staff Sign-in <ArrowRight size={16} />
+                </Link>
+              </div>
+            ) : (
             <form onSubmit={handleLogin} className="space-y-4">
               <div>
                 <label htmlFor="portal-identifier" className="text-sm font-medium text-gray-700 dark:text-slate-300">
-                  {role === "Parent" ? "Email / Parent ID" : role === "Staff" ? "Staff Email" : "Student ID / Email"}
+                  {role === "Parent" ? "Email / Parent ID" : "Student ID / Email"}
                 </label>
                 <input
                   id="portal-identifier"
@@ -128,7 +136,7 @@ export default function Portal() {
                 type="submit"
                 className="w-full bg-crown-gold hover:bg-crown-gold-light text-crown-blue-dark font-semibold py-3 rounded-full transition-colors"
               >
-                {role === "Staff" ? "Login" : "Check Portal Availability"}
+                Check Portal Availability
               </button>
 
               <p className="text-center text-sm text-gray-600 dark:text-slate-300">
@@ -138,6 +146,7 @@ export default function Portal() {
                 </Link>
               </p>
             </form>
+            )}
           </div>
         </div>
 

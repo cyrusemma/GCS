@@ -24,6 +24,8 @@ import {
 import { ASSETS, onImgError } from "../../data/images"
 import { useTheme } from "../../context/ThemeContext"
 import { useI18n } from "../../context/I18nContext"
+import { MOTTO, telHref, whatsappHref } from "../../data/contact"
+import LanguageToggle from "../ui/LanguageToggle"
 
 const mobileNavLinks = [
   { to: "/", key: "home", label: "Home", num: "01", icon: Home },
@@ -147,7 +149,7 @@ export default function MobileMenuDrawer({ isOpen, onClose }) {
   return (
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-[70] xl:hidden">
+        <div className="fixed inset-0 z-[70] lg:hidden">
           {/* Backdrop blur overlay */}
           <motion.div
             variants={backdropVariants}
@@ -173,7 +175,7 @@ export default function MobileMenuDrawer({ isOpen, onClose }) {
           >
             {/* Background Watermark Accent */}
             <img
-              src={ASSETS.badge}
+              src={ASSETS.badgeSmall}
               alt=""
               aria-hidden="true"
               className="absolute -right-16 -bottom-16 w-80 h-80 object-contain opacity-[0.035] dark:opacity-[0.045] pointer-events-none select-none"
@@ -183,7 +185,7 @@ export default function MobileMenuDrawer({ isOpen, onClose }) {
             <div className="p-5 sm:p-6 border-b border-gray-100 dark:border-slate-800 flex items-center justify-between relative z-10 bg-white/50 dark:bg-slate-900/50 backdrop-blur-sm">
               <Link to="/" onClick={onClose} className="flex items-center gap-3">
                 <img
-                  src={ASSETS.badge}
+                  src={ASSETS.badgeSmall}
                   onError={onImgError}
                   alt="Golden Crown School"
                   className="h-11 w-11 object-contain drop-shadow-sm"
@@ -193,7 +195,7 @@ export default function MobileMenuDrawer({ isOpen, onClose }) {
                     Golden Crown
                   </h3>
                   <span className="text-[11px] font-medium text-crown-gold tracking-wide block">
-                    Hard Work & Integrity
+                    {MOTTO}
                   </span>
                 </div>
               </Link>
@@ -256,7 +258,7 @@ export default function MobileMenuDrawer({ isOpen, onClose }) {
                               </div>
 
                               <span className="text-base font-medium">
-                                {t(`nav.${link.key}`) || link.label}
+                                {t(`nav.${link.key}`, link.label)}
                               </span>
                             </div>
 
@@ -291,15 +293,20 @@ export default function MobileMenuDrawer({ isOpen, onClose }) {
               </Link>
 
               {/* Portal & Theme Switch Row */}
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-3 gap-2">
                 <Link
                   to="/portal"
                   onClick={onClose}
                   className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 text-xs font-semibold text-gray-800 dark:text-slate-200 hover:border-crown-blue transition-colors shadow-sm"
                 >
                   <LogIn size={15} className="text-crown-blue dark:text-crown-gold" />
-                  <span>Portal Login</span>
+                  <span>Portal</span>
                 </Link>
+
+                <LanguageToggle
+                  showName
+                  className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 text-xs font-semibold text-gray-800 dark:text-slate-200 hover:border-crown-gold transition-colors shadow-sm"
+                />
 
                 <button
                   onClick={toggleTheme}
@@ -309,12 +316,12 @@ export default function MobileMenuDrawer({ isOpen, onClose }) {
                   {theme === "dark" ? (
                     <>
                       <Sun size={15} className="text-crown-gold" />
-                      <span>Light Mode</span>
+                      <span>Light</span>
                     </>
                   ) : (
                     <>
                       <Moon size={15} className="text-crown-blue" />
-                      <span>Dark Mode</span>
+                      <span>Dark</span>
                     </>
                   )}
                 </button>
@@ -325,14 +332,14 @@ export default function MobileMenuDrawer({ isOpen, onClose }) {
                 <span>Lashibi, Greater Accra</span>
                 <div className="flex items-center gap-3">
                   <a
-                    href="tel:0243169383"
+                    href={telHref()}
                     className="hover:text-crown-blue dark:hover:text-crown-gold flex items-center gap-1"
                   >
                     <Phone size={12} /> Call
                   </a>
                   <span>•</span>
                   <a
-                    href="https://wa.me/233243169383"
+                    href={whatsappHref()}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="hover:text-green-500 flex items-center gap-1"

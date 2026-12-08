@@ -23,7 +23,7 @@ export default function AcademicLevels() {
           {levels.map((lvl, i) => (
             <motion.div
               key={lvl.name}
-              initial={{ opacity: 0, y: 30 }}
+              initial={{ opacity: 0, y: 16 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.5, delay: i * 0.1 }}

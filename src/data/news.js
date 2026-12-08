@@ -39,7 +39,7 @@ export const news = [
     title: "Inter-School Quiz Competition: We Won!",
     date: "September 12, 2024",
     category: "Competitions",
-    image: IMAGES.gallery_7,
+    image: IMAGES.compete_quiz,
     excerpt:
       "Our JHS team emerged winners at the Tema District inter-school general knowledge quiz competition...",
     body:
@@ -61,7 +61,7 @@ export const news = [
     title: "New Academic Year: What to Expect in 2024/2025",
     date: "August 30, 2024",
     category: "Announcements",
-    image: IMAGES.news_1,
+    image: IMAGES.hero_bg,
     excerpt:
       "As we prepare to welcome students back, here's everything parents and students need to know for the new academic year...",
     body:

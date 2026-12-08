@@ -1,11 +1,14 @@
 // Translation dictionary. English (en) is the source of truth.
-// Twi (tw) covers the most visible UI chrome — NOTE: Twi strings should be
-// reviewed by a native speaker before going to production.
+// Twi (tw) covers the most visible UI chrome (menus, hero, footer).
+// NOTE: Twi strings should be reviewed by a native speaker before going to
+// production. "Adetɔ"/"Tɔ" (purchase/buy) were replaced for admissions/apply.
 export const translations = {
   en: {
     nav: {
       home: "Home",
       about: "About",
+      aboutUs: "About Us",
+      schoolLife: "School Life",
       academics: "Academics",
       admissions: "Admissions",
       studentLife: "Student Life",
@@ -33,7 +36,7 @@ export const translations = {
     },
     cta: {
       heading: "Ready to Join Our School Family?",
-      sub: "Applications are open for the 2025/2026 academic year.",
+      sub: "Applications are open for the {year} academic year.",
       applyOnline: "Apply Online",
       prospectus: "Download Prospectus",
     },
@@ -48,21 +51,23 @@ export const translations = {
     nav: {
       home: "Fie",
       about: "Yɛn Ho",
+      aboutUs: "Yɛn Ho",
+      schoolLife: "Sukuu Asetena",
       academics: "Nhomasua",
-      admissions: "Adetɔ",
+      admissions: "Sukuu Mu Kɔ",
       studentLife: "Sukuufoɔ Asetena",
       gallery: "Mfonini",
       news: "Nsɛm",
       parents: "Awofoɔ",
       staff: "Adwumayɛfoɔ",
       contact: "Frɛ Yɛn",
-      apply: "Tɔ Seesei",
+      apply: "Kyerɛw Wo Din",
     },
     hero: {
       welcome: "Akwaaba",
       school: "Golden Crown School",
       location: "Lashibi, Greater Accra",
-      apply: "Tɔ Adetɔ",
+      apply: "Kyerɛw Wo Din Ma Sukuu",
       learnMore: "Sua Pii",
     },
     footer: {
@@ -75,8 +80,8 @@ export const translations = {
     },
     cta: {
       heading: "Wopɛ sɛ Wobɛka Yɛn Sukuu Abusua Ho?",
-      sub: "Adetɔ abue ma 2025/2026 sukuu afe no.",
-      applyOnline: "Tɔ Wɔ Intanɛt So",
+      sub: "Yɛregye sukuufoɔ foforɔ ma {year} sukuu afe no.",
+      applyOnline: "Kyerɛw Wo Din Wɔ Intanɛt So",
       prospectus: "Twe Nhomawura",
     },
     common: {

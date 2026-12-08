@@ -8,10 +8,10 @@ export default function WelcomeSection() {
     <section className="py-16 lg:py-24 bg-crown-white dark:bg-[#0a1124]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-2 gap-12 items-center">
         <motion.div
-          initial={{ opacity: 0, y: 40 }}
+          initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
+          transition={{ duration: 0.45 }}
         >
           <span className="inline-block h-1 w-12 rounded-full bg-crown-gold mb-4" />
           <h2 className="font-poppins font-bold text-3xl sm:text-4xl text-crown-blue dark:text-white mb-5">
@@ -44,10 +44,10 @@ export default function WelcomeSection() {
         </motion.div>
 
         <motion.div
-          initial={{ opacity: 0, y: 40 }}
+          initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          transition={{ duration: 0.6, delay: 0.1 }}
+          transition={{ duration: 0.45, delay: 0.08 }}
           className="relative"
         >
           <div className="rounded-2xl overflow-hidden border-4 border-crown-gold shadow-xl">

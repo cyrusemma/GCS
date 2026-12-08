@@ -4,16 +4,18 @@ import { MapPin, Phone, Mail, Send } from "lucide-react"
 import { ASSETS, onImgError } from "../../data/images"
 import { useI18n } from "../../context/I18nContext"
 import { useData } from "../../context/DataContext"
+import { PHONE_DISPLAY, telHref } from "../../data/contact"
+import { academicYearLabel } from "../../lib/academicYear"
 
 const quickLinks = [
-  { to: "/about", label: "About Us" },
-  { to: "/academics", label: "Academics" },
-  { to: "/admissions", label: "Admissions" },
-  { to: "/student-life", label: "Student Life" },
-  { to: "/staff", label: "Our Staff" },
-  { to: "/gallery", label: "Gallery" },
-  { to: "/news", label: "News & Events" },
-  { to: "/contact", label: "Contact" },
+  { to: "/about", key: "aboutUs", label: "About Us" },
+  { to: "/academics", key: "academics", label: "Academics" },
+  { to: "/admissions", key: "admissions", label: "Admissions" },
+  { to: "/student-life", key: "studentLife", label: "Student Life" },
+  { to: "/staff", key: "staff", label: "Our Staff" },
+  { to: "/gallery", key: "gallery", label: "Gallery" },
+  { to: "/news", key: "news", label: "News & Events" },
+  { to: "/contact", key: "contact", label: "Contact" },
 ]
 
 const downloads = [
@@ -25,7 +27,7 @@ const downloads = [
 export default function Footer() {
   const [email, setEmail] = useState("")
   const [newsletterRequested, setNewsletterRequested] = useState(false)
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
   const { schoolInfo } = useData()
 
   const handleSubscribe = (e) => {
@@ -62,7 +64,7 @@ export default function Footer() {
           <div>
             <div className="flex items-center gap-3 mb-4">
               <img
-                src={ASSETS.badge}
+                src={ASSETS.badgeSmall}
                 onError={onImgError}
                 alt="Golden Crown School badge"
                 className="h-14 w-14 object-contain"
@@ -79,8 +81,8 @@ export default function Footer() {
               </li>
               <li className="flex items-center gap-2">
                 <Phone size={18} className="text-crown-gold shrink-0" />
-                <a href={`tel:${schoolInfo?.phone || "+233555553729"}`} className="hover:text-white">
-                  {schoolInfo?.phone || "+233 55 555 3729"}
+                <a href={telHref(schoolInfo?.phone || PHONE_DISPLAY)} className="hover:text-white">
+                  {schoolInfo?.phone || PHONE_DISPLAY}
                 </a>
               </li>
               <li className="flex items-center gap-2">
@@ -100,7 +102,7 @@ export default function Footer() {
                 {quickLinks.map((l) => (
                   <li key={l.to}>
                     <Link to={l.to} className="hover:text-white transition-colors">
-                      {l.label}
+                      {lang === "en" ? l.label : t(`nav.${l.key}`, l.label)}
                     </Link>
                   </li>
                 ))}
@@ -110,7 +112,7 @@ export default function Footer() {
               <h4 className="font-poppins font-semibold text-crown-gold mb-4">{t("footer.downloads")}</h4>
               <ul className="space-y-2 text-sm text-white/80">
                 {downloads.map((d) => (
-                  <li key={d}>
+                  <li key={d.to}>
                     <Link to={d.to} className="hover:text-white transition-colors">{d.label}</Link>
                   </li>
                 ))}
@@ -121,7 +123,7 @@ export default function Footer() {
           {/* Column 3 — term + social + newsletter */}
           <div>
             <h4 className="font-poppins font-semibold text-crown-gold mb-4">{t("footer.term")}</h4>
-            <p className="text-sm text-white/80 mb-1">2025/2026 Academic Year</p>
+            <p className="text-sm text-white/80 mb-1">{academicYearLabel()} Academic Year</p>
             <p className="text-sm text-white/80 mb-5">School Hours: Mon–Fri, 7:00am – 5:00pm</p>
 
             <div className="mb-6">
@@ -174,7 +176,7 @@ export default function Footer() {
 
         {/* Bottom bar */}
         <div className="mt-12 pt-6 border-t border-white/15 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-white/70">
-          <p>© 2026 Golden Crown School, Lashibi. {t("footer.rights")}</p>
+          <p>© {new Date().getFullYear()} Golden Crown School, Lashibi. {t("footer.rights")}</p>
           <p className="text-crown-gold">www.goldencrownschool.org</p>
         </div>
       </div>

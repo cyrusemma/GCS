@@ -1,5 +1,5 @@
 import { Quote } from "lucide-react"
-import { onImgError } from "../../data/images"
+import Avatar from "./Avatar"
 
 export default function TestimonialCard({ item }) {
   return (
@@ -7,12 +7,11 @@ export default function TestimonialCard({ item }) {
       <Quote className="text-crown-gold mb-3" size={32} />
       <p className="text-white/90 text-sm leading-relaxed flex-1">{item.quote}</p>
       <div className="mt-5 flex items-center gap-3">
-        <img
+        <Avatar
+          name={item.name}
           src={item.image}
-          onError={onImgError}
-          alt={item.name}
-          loading="lazy"
-          className="h-12 w-12 rounded-full object-cover border-2 border-crown-gold"
+          textClassName="text-sm"
+          className="h-12 w-12 shrink-0 rounded-full border-2 border-crown-gold"
         />
         <div>
           <p className="font-poppins font-semibold text-white">{item.name}</p>

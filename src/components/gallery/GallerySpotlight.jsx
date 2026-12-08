@@ -1,45 +1,24 @@
-import { useState, useEffect, useCallback } from "react"
+import { useState, useCallback } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import { ChevronLeft, ChevronRight, Pause, Play, Sparkles, Maximize2 } from "lucide-react"
 import { onImgError } from "../../data/images"
 
 export default function GallerySpotlight({ items = [], onOpenLightbox }) {
   const [currentIndex, setCurrentIndex] = useState(0)
-  const [isPlaying, setIsPlaying] = useState(true)
-  const [progress, setProgress] = useState(0)
+  // No autoplay for people who asked their device to reduce motion.
+  const [isPlaying, setIsPlaying] = useState(
+    () => !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  )
 
   const activeItem = items[currentIndex] || items[0]
 
   const nextSlide = useCallback(() => {
     setCurrentIndex((prev) => (prev + 1) % items.length)
-    setProgress(0)
   }, [items.length])
 
   const prevSlide = useCallback(() => {
     setCurrentIndex((prev) => (prev - 1 + items.length) % items.length)
-    setProgress(0)
   }, [items.length])
-
-  // Autoplay timer with visual progress bar
-  useEffect(() => {
-    if (!isPlaying || items.length <= 1) return
-
-    const stepMs = 50
-    const totalDuration = 5500
-    const increment = (stepMs / totalDuration) * 100
-
-    const timer = setInterval(() => {
-      setProgress((old) => {
-        if (old >= 100) {
-          nextSlide()
-          return 0
-        }
-        return old + increment
-      })
-    }, stepMs)
-
-    return () => clearInterval(timer)
-  }, [isPlaying, items.length, nextSlide])
 
   if (!items.length) return null
 
@@ -134,7 +113,6 @@ export default function GallerySpotlight({ items = [], onOpenLightbox }) {
                   key={item.id || idx}
                   onClick={() => {
                     setCurrentIndex(idx)
-                    setProgress(0)
                   }}
                   aria-label={`Go to slide ${idx + 1}`}
                   className={`group/thumb relative h-12 w-16 sm:h-14 sm:w-20 rounded-lg overflow-hidden flex-shrink-0 transition-all duration-300 border-2 ${
@@ -186,10 +164,15 @@ export default function GallerySpotlight({ items = [], onOpenLightbox }) {
 
         {/* Linear Progress Bar at bottom */}
         <div className="absolute bottom-0 left-0 right-0 h-1 bg-white/10 z-30">
-          <div
-            className="h-full bg-gradient-to-r from-crown-gold via-crown-gold-light to-amber-300 transition-all duration-75"
-            style={{ width: `${progress}%` }}
-          />
+          {/* CSS-driven progress bar; when it fills, the next slide shows.
+              Keyed by slide so it restarts; hovering the spotlight pauses it. */}
+          {isPlaying && items.length > 1 && (
+            <div
+              key={currentIndex}
+              onAnimationEnd={nextSlide}
+              className="spotlight-progress h-full origin-left bg-gradient-to-r from-crown-gold via-crown-gold-light to-amber-300"
+            />
+          )}
         </div>
       </div>
     </div>

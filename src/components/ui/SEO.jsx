@@ -7,7 +7,7 @@ const DEFAULT_DESC =
 const OG_IMAGE = `${SITE_URL}/favicon-256.png`
 
 // Per-page SEO: title, description, canonical, Open Graph + Twitter cards.
-export default function SEO({ title, description = DEFAULT_DESC, path = "/", image = OG_IMAGE }) {
+export default function SEO({ title, description = DEFAULT_DESC, path = "/", image = OG_IMAGE, noindex = false }) {
   const fullTitle = title ? `${title} | ${SITE_NAME}` : `${SITE_NAME}, Lashibi — Hard Work and Integrity`
   const url = `${SITE_URL}${path}`
   return (
@@ -15,6 +15,7 @@ export default function SEO({ title, description = DEFAULT_DESC, path = "/", ima
       <title>{fullTitle}</title>
       <meta name="description" content={description} />
       <link rel="canonical" href={url} />
+      {noindex && <meta name="robots" content="noindex, nofollow" />}
 
       {/* Open Graph */}
       <meta property="og:type" content="website" />

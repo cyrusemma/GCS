@@ -6,23 +6,37 @@
     <link rel="icon" type="image/png" sizes="256x256" href="/favicon-256.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Golden Crown School, Lashibi — a KG to JHS basic school in Tema, Greater Accra, Ghana. Established 2004. Hardwork and Integrity." />
+    <meta name="description" content="Golden Crown School, Lashibi — a KG to JHS basic school in Tema, Greater Accra, Ghana. Established 2004. Hard Work and Integrity." />
     <meta name="theme-color" content="#0D47A1" />
+    <!-- Apply the saved/system theme before first paint so dark mode does not flash white -->
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem("gcs-theme")
+          if (t !== "light" && t !== "dark") {
+            t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"
+          }
+          if (t === "dark") document.documentElement.classList.add("dark")
+        } catch (e) {}
+      })()
+    </script>
     <meta name="robots" content="index, follow" />
 
     <!-- Open Graph defaults (per-page values are injected by react-helmet) -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Golden Crown School" />
-    <meta property="og:title" content="Golden Crown School, Lashibi — Hardwork and Integrity" />
+    <meta property="og:title" content="Golden Crown School, Lashibi — Hard Work and Integrity" />
     <meta property="og:description" content="A KG to JHS basic school in Lashibi, Tema, Greater Accra, Ghana. Established 2004." />
     <meta property="og:url" content="https://www.goldencrownschool.org/" />
     <meta property="og:image" content="https://www.goldencrownschool.org/favicon-256.png" />
     <meta name="twitter:card" content="summary_large_image" />
 
+    <!-- Campus photo is the first large image on every page (hero / page banner) -->
+    <link rel="preload" as="image" href="/assets/building-1280.webp" imagesrcset="/assets/building-768.webp 768w, /assets/building-1280.webp 1280w" imagesizes="100vw" fetchpriority="high" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <title>Golden Crown School, Lashibi — Hardwork and Integrity</title>
+    <title>Golden Crown School, Lashibi — Hard Work and Integrity</title>
 
     <!-- Structured data: School (helps Google show a rich knowledge panel) -->
     <script type="application/ld+json">
@@ -31,12 +45,12 @@
       "@type": "School",
       "name": "Golden Crown School",
       "alternateName": "Golden Crown School, Lashibi",
-      "slogan": "Hardwork and Integrity",
+      "slogan": "Hard Work and Integrity",
       "foundingDate": "2004",
       "url": "https://www.goldencrownschool.org",
       "logo": "https://www.goldencrownschool.org/favicon-256.png",
       "image": "https://www.goldencrownschool.org/favicon-256.png",
-      "telephone": "+233555553729",
+      "telephone": "+233243169383",
       "email": "info@goldencrownschool.org",
       "description": "A KG to JHS basic school in Lashibi, Tema Metropolitan area, Greater Accra, Ghana. Established 2004.",
       "address": {
@@ -48,8 +62,8 @@
       },
       "geo": {
         "@type": "GeoCoordinates",
-        "latitude": 5.6850,
-        "longitude": -0.0553
+        "latitude": 5.68466,
+        "longitude": -0.03786
       },
       "openingHoursSpecification": [
         {

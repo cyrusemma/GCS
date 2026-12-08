@@ -1,13 +1,14 @@
 import { motion } from "framer-motion"
 
-// Wraps each routed page for smooth fade/slide transitions via AnimatePresence in App.
+// Quick cross-fade between routes (AnimatePresence in App waits for the exit,
+// so keep both halves short to keep navigation feeling instant).
 export default function PageWrapper({ children }) {
   return (
     <motion.main
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -10 }}
-      transition={{ duration: 0.4 }}
+      id="main-content"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1, transition: { duration: 0.22, ease: "easeOut" } }}
+      exit={{ opacity: 0, transition: { duration: 0.12, ease: "easeIn" } }}
     >
       {children}
     </motion.main>

@@ -1,44 +1,37 @@
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef } from "react"
+import { animate, useInView, useReducedMotion } from "framer-motion"
 
-// Animated count-up stat. Counts when scrolled into view via IntersectionObserver.
+// Count-up stat. Counts once when scrolled into view, writing straight to the
+// DOM (no React re-render per frame). Screen readers always get the final value.
 export default function StatCard({ value, prefix = "", suffix = "", label }) {
-  const [count, setCount] = useState(0)
-  const [started, setStarted] = useState(false)
   const ref = useRef(null)
+  const numberRef = useRef(null)
+  const inView = useInView(ref, { once: true, amount: 0.4 })
+  const reduceMotion = useReducedMotion()
 
   useEffect(() => {
-    const node = ref.current
-    if (!node) return
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) setStarted(true)
-      },
-      { threshold: 0.4 }
-    )
-    observer.observe(node)
-    return () => observer.disconnect()
-  }, [])
-
-  useEffect(() => {
-    if (!started) return
-    const duration = 1600
-    const start = performance.now()
-    let raf
-    const tick = (now) => {
-      const progress = Math.min((now - start) / duration, 1)
-      // easeOutCubic
-      const eased = 1 - Math.pow(1 - progress, 3)
-      setCount(Math.round(eased * value))
-      if (progress < 1) raf = requestAnimationFrame(tick)
+    const node = numberRef.current
+    if (!node) return undefined
+    if (reduceMotion) {
+      node.textContent = `${prefix}${value}${suffix}`
+      return undefined
     }
-    raf = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(raf)
-  }, [started, value])
+    if (!inView) return undefined
+    const controls = animate(0, value, {
+      duration: 1.6,
+      ease: [0.33, 1, 0.68, 1],
+      onUpdate: (v) => {
+        node.textContent = `${prefix}${Math.round(v)}${suffix}`
+      },
+    })
+    return () => controls.stop()
+  }, [inView, reduceMotion, value, prefix, suffix])
 
   return (
     <div ref={ref} className="text-center">
-      <div className="font-poppins font-bold text-4xl sm:text-5xl text-crown-gold">
-        {prefix}{count}{suffix}
+      <div className="font-poppins font-bold text-4xl sm:text-5xl text-crown-gold tabular-nums">
+        <span className="sr-only">{`${prefix}${value}${suffix}`}</span>
+        <span ref={numberRef} aria-hidden="true">{`${prefix}0${suffix}`}</span>
       </div>
       <div className="mt-2 text-white/85 text-sm sm:text-base font-medium">{label}</div>
     </div>
