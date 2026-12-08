@@ -167,13 +167,41 @@ const classOptions = [
   "JHS 1", "JHS 2", "JHS 3",
 ]
 
+// Drawn swatch of the gold-check uniform. A stock photo would show some
+// other school's uniform, so this stands in until real photos are added.
+function UniformSwatch({ uniform }) {
+  const check = {
+    backgroundColor: "#e9b530",
+    backgroundImage:
+      "linear-gradient(90deg, rgba(255,255,255,.42) 50%, transparent 50%), linear-gradient(rgba(255,255,255,.42) 50%, transparent 50%)",
+    backgroundSize: "18px 18px",
+  }
+  const dress = uniform.bottom.includes("dress")
+  return (
+    <div className="absolute inset-0 flex flex-col" role="img" aria-label={`${uniform.title}: ${uniform.desc}`}>
+      <div className="flex-1" style={check} />
+      <div
+        className="h-[38%] flex items-center justify-center text-[11px] font-semibold tracking-wide uppercase text-white/90"
+        style={dress ? check : { backgroundColor: "#6b4226" }}
+      >
+        {!dress && uniform.bottom}
+      </div>
+      <img
+        src={ASSETS.badgeSmall}
+        alt=""
+        className="absolute top-3 left-3 h-10 w-10 rounded-full bg-white p-0.5 shadow"
+      />
+    </div>
+  )
+}
+
 const uniforms = [
   {
     id: "boys-primary",
     title: "Boys (Nursery–Primary)",
     desc: "Golden Crown checked patterned shirt with classic brown shorts.",
     price: "GHC 250.00 per set",
-    image: IMAGES.uniform_boys_primary,
+    bottom: "Brown shorts",
     schedule: "Mondays to Thursdays",
   },
   {
@@ -181,7 +209,7 @@ const uniforms = [
     title: "Girls (Nursery–Primary)",
     desc: "Golden/yellow checked patterned dress or pinafore.",
     price: "GHC 250.00 per set",
-    image: IMAGES.uniform_girls_primary,
+    bottom: "Gold check dress",
     schedule: "Mondays to Thursdays",
   },
   {
@@ -189,7 +217,7 @@ const uniforms = [
     title: "Boys (JHS 1–3)",
     desc: "Golden checked formal shirt paired with tailored brown trousers.",
     price: "GHC 300.00 per set",
-    image: IMAGES.uniform_boys_jhs,
+    bottom: "Brown trousers",
     schedule: "Mondays to Thursdays",
   },
   {
@@ -197,7 +225,7 @@ const uniforms = [
     title: "Girls (JHS 1–3)",
     desc: "Golden checked formal blouse with pleated brown skirt.",
     price: "GHC 300.00 per set",
-    image: IMAGES.uniform_girls_jhs,
+    bottom: "Brown pleated skirt",
     schedule: "Mondays to Thursdays",
   },
 ]
@@ -724,13 +752,7 @@ export default function Admissions() {
                 className="bg-white dark:bg-slate-800 rounded-2xl overflow-hidden border border-gray-200 dark:border-slate-700 shadow-sm hover:shadow-md transition-all flex flex-col cursor-pointer group"
               >
                 <div className="relative h-40 overflow-hidden">
-                  <img
-                    src={uniform.image}
-                    onError={onImgError}
-                    alt={uniform.title}
-                    loading="lazy"
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                  />
+                  <UniformSwatch uniform={uniform} />
                   <div className="absolute inset-0 bg-gradient-to-t from-crown-blue-dark/80 via-transparent to-transparent" />
                   <span className="absolute bottom-3 right-3 text-xs bg-crown-gold text-crown-blue-dark px-2.5 py-1 rounded-full font-bold shadow">
                     {uniform.price.split(" ")[1]} GHC
@@ -1396,12 +1418,7 @@ export default function Admissions() {
               </button>
 
               <div className="h-56 relative overflow-hidden">
-                <img
-                  src={selectedUniform.image}
-                  onError={onImgError}
-                  alt={selectedUniform.title}
-                  className="w-full h-full object-cover"
-                />
+                <UniformSwatch uniform={selectedUniform} />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
                 <div className="absolute bottom-4 left-4 right-4 text-white">
                   <span className="text-xs bg-crown-gold text-crown-blue-dark font-bold px-2.5 py-0.5 rounded-full">
