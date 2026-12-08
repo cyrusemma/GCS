@@ -118,6 +118,23 @@ html.dark ::-webkit-scrollbar-track {
   .marquee-viewport { overflow-x: auto; }
 }
 
+/* Gallery spotlight autoplay bar (5.5s per slide) */
+@keyframes spotlight-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+.spotlight-progress {
+  animation: spotlight-progress 5.5s linear forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  /* It is a timer, so keep its real length (only used if Play is pressed) */
+  .spotlight-progress { animation-duration: 5.5s !important; }
+}
+.group:hover .spotlight-progress,
+.group:focus-within .spotlight-progress {
+  animation-play-state: paused;
+}
+
 /* Masonry columns for gallery */
 .masonry {
   column-gap: 1rem;
