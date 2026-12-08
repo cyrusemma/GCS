@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { useDialog } from "../../hooks/useDialog"
 import { motion, AnimatePresence } from "framer-motion"
 import { Plus, Trash2, Edit3, Image as ImageIcon, Sparkles, X, Check, Eye } from "lucide-react"
 import { useData } from "../../context/DataContext"
@@ -9,6 +10,7 @@ export default function AdminGalleryTab() {
   const { gallery, addGalleryItem, updateGalleryItem, deleteGalleryItem, spotlight, deleteSpotlightItem, addSpotlightItem } = useData()
   const [activeTab, setActiveTab] = useState("all") // "all" | "spotlight"
   const [isModalOpen, setIsModalOpen] = useState(false)
+  const dialogRef = useDialog(isModalOpen, () => setIsModalOpen(false))
   const [editingItem, setEditingItem] = useState(null)
   const [searchQuery, setSearchQuery] = useState("")
 
@@ -280,6 +282,11 @@ export default function AdminGalleryTab() {
         {isModalOpen && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
             <motion.div
+              ref={dialogRef}
+              role="dialog"
+              aria-modal="true"
+              aria-label="Edit item"
+              tabIndex={-1}
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}

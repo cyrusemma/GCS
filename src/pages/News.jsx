@@ -9,11 +9,13 @@ import { useData } from "../context/DataContext"
 import { announcements } from "../data/events"
 import { onImgError } from "../data/images"
 import EventCalendar from "../components/ui/EventCalendar"
+import { useDialog } from "../hooks/useDialog"
 
 
 export default function News() {
   const { news } = useData()
   const [article, setArticle] = useState(null)
+  const dialogRef = useDialog(Boolean(article), () => setArticle(null))
 
   return (
     <>
@@ -91,6 +93,11 @@ export default function News() {
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.9, opacity: 0 }}
               onClick={(e) => e.stopPropagation()}
+              ref={dialogRef}
+              role="dialog"
+              aria-modal="true"
+              aria-label={article?.title || "News article"}
+              tabIndex={-1}
               className="relative bg-white dark:bg-slate-800 rounded-2xl shadow-2xl max-w-2xl w-full max-h-[88vh] overflow-y-auto"
             >
               <button

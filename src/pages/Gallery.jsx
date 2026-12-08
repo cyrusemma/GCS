@@ -15,6 +15,7 @@ import SEO from "../components/ui/SEO"
 import { useData } from "../context/DataContext"
 import { GALLERY_CATEGORIES } from "../data/galleryData"
 import { onImgError } from "../data/images"
+import { useDialog } from "../hooks/useDialog"
 
 export default function Gallery() {
   const { gallery, spotlight } = useData()
@@ -35,6 +36,7 @@ export default function Gallery() {
   const closeLightbox = () => {
     setActiveLightbox(null)
   }
+  const lightboxRef = useDialog(Boolean(activeLightbox), closeLightbox)
 
   const getCurrentImageSrc = () => {
     if (!activeLightbox) return ""
@@ -72,7 +74,6 @@ export default function Gallery() {
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (!activeLightbox) return
-      if (e.key === "Escape") closeLightbox()
       if (e.key === "ArrowRight") showNextImage()
       if (e.key === "ArrowLeft") showPrevImage()
     }
@@ -184,6 +185,11 @@ export default function Gallery() {
             exit={{ opacity: 0 }}
             className="fixed inset-0 z-50 flex items-center justify-center bg-black/95 backdrop-blur-xl p-3 sm:p-6"
             onClick={closeLightbox}
+            ref={lightboxRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label={activeLightbox.item.title || "Photo viewer"}
+            tabIndex={-1}
           >
             {/* Top Lightbox Bar */}
             <div

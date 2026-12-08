@@ -29,6 +29,7 @@ import { celebrate } from "../lib/confetti"
 import { useToast } from "../context/ToastContext"
 import { useData } from "../context/DataContext"
 import { admissionsYearLabel } from "../lib/academicYear"
+import { useDialog } from "../hooks/useDialog"
 
 const steps = [
   {
@@ -228,6 +229,13 @@ export default function Admissions() {
   const { addSubmission } = useData()
 
   const watchClass = watch("classApplying")
+
+  // Only one pop-up is open at a time; Escape closes the top-most one.
+  const dialogRef = useDialog(Boolean(submittedData || activeModal || selectedUniform), () => {
+    if (selectedUniform) setSelectedUniform(null)
+    else if (submittedData) setSubmittedData(null)
+    else setActiveModal(null)
+  })
 
   const handleSmoothScroll = (selector) => {
     const el = document.querySelector(selector)
@@ -1007,6 +1015,11 @@ export default function Admissions() {
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.9, opacity: 0 }}
               onClick={(e) => e.stopPropagation()}
+              ref={dialogRef}
+              role="dialog"
+              aria-modal="true"
+              aria-label="Application received"
+              tabIndex={-1}
               className="relative bg-white dark:bg-slate-800 rounded-3xl shadow-2xl max-w-lg w-full p-6 sm:p-8 text-center border border-crown-gold/30"
             >
               <button
@@ -1081,6 +1094,11 @@ export default function Admissions() {
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.9, opacity: 0 }}
               onClick={(e) => e.stopPropagation()}
+              ref={dialogRef}
+              role="dialog"
+              aria-modal="true"
+              aria-label="Printable admission form"
+              tabIndex={-1}
               className="relative bg-white dark:bg-slate-900 rounded-3xl shadow-2xl max-w-2xl w-full p-6 sm:p-8 max-h-[90vh] overflow-y-auto border border-crown-gold/30"
             >
               <button
@@ -1190,6 +1208,11 @@ export default function Admissions() {
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.9, opacity: 0 }}
               onClick={(e) => e.stopPropagation()}
+              ref={dialogRef}
+              role="dialog"
+              aria-modal="true"
+              aria-label="Entrance assessment guide"
+              tabIndex={-1}
               className="relative bg-white dark:bg-slate-900 rounded-3xl shadow-2xl max-w-lg w-full p-6 sm:p-8 border border-crown-gold/30"
             >
               <button
@@ -1268,6 +1291,11 @@ export default function Admissions() {
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.9, opacity: 0 }}
               onClick={(e) => e.stopPropagation()}
+              ref={dialogRef}
+              role="dialog"
+              aria-modal="true"
+              aria-label="Admission timelines"
+              tabIndex={-1}
               className="relative bg-white dark:bg-slate-900 rounded-3xl shadow-2xl max-w-lg w-full p-6 sm:p-8 border border-crown-gold/30"
             >
               <button
@@ -1332,6 +1360,11 @@ export default function Admissions() {
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.9, opacity: 0 }}
               onClick={(e) => e.stopPropagation()}
+              ref={dialogRef}
+              role="dialog"
+              aria-modal="true"
+              aria-label="Uniform details"
+              tabIndex={-1}
               className="relative bg-white dark:bg-slate-900 rounded-3xl shadow-2xl max-w-md w-full overflow-hidden border border-crown-gold/30"
             >
               <button
