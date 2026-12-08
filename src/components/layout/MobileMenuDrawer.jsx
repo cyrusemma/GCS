@@ -25,6 +25,7 @@ import { ASSETS, onImgError } from "../../data/images"
 import { useTheme } from "../../context/ThemeContext"
 import { useI18n } from "../../context/I18nContext"
 import { MOTTO, telHref, whatsappHref } from "../../data/contact"
+import LanguageToggle from "../ui/LanguageToggle"
 
 const mobileNavLinks = [
   { to: "/", key: "home", label: "Home", num: "01", icon: Home },
@@ -148,7 +149,7 @@ export default function MobileMenuDrawer({ isOpen, onClose }) {
   return (
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-[70] xl:hidden">
+        <div className="fixed inset-0 z-[70] lg:hidden">
           {/* Backdrop blur overlay */}
           <motion.div
             variants={backdropVariants}
@@ -257,7 +258,7 @@ export default function MobileMenuDrawer({ isOpen, onClose }) {
                               </div>
 
                               <span className="text-base font-medium">
-                                {t(`nav.${link.key}`) || link.label}
+                                {t(`nav.${link.key}`, link.label)}
                               </span>
                             </div>
 
@@ -292,15 +293,20 @@ export default function MobileMenuDrawer({ isOpen, onClose }) {
               </Link>
 
               {/* Portal & Theme Switch Row */}
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-3 gap-2">
                 <Link
                   to="/portal"
                   onClick={onClose}
                   className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 text-xs font-semibold text-gray-800 dark:text-slate-200 hover:border-crown-blue transition-colors shadow-sm"
                 >
                   <LogIn size={15} className="text-crown-blue dark:text-crown-gold" />
-                  <span>Portal Login</span>
+                  <span>Portal</span>
                 </Link>
+
+                <LanguageToggle
+                  showName
+                  className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 text-xs font-semibold text-gray-800 dark:text-slate-200 hover:border-crown-gold transition-colors shadow-sm"
+                />
 
                 <button
                   onClick={toggleTheme}
@@ -310,12 +316,12 @@ export default function MobileMenuDrawer({ isOpen, onClose }) {
                   {theme === "dark" ? (
                     <>
                       <Sun size={15} className="text-crown-gold" />
-                      <span>Light Mode</span>
+                      <span>Light</span>
                     </>
                   ) : (
                     <>
                       <Moon size={15} className="text-crown-blue" />
-                      <span>Dark Mode</span>
+                      <span>Dark</span>
                     </>
                   )}
                 </button>

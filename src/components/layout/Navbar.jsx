@@ -21,6 +21,7 @@ import { useTheme } from "../../context/ThemeContext"
 import { useI18n } from "../../context/I18nContext"
 import MagneticButton from "../ui/MagneticButton"
 import MobileMenuDrawer from "./MobileMenuDrawer"
+import LanguageToggle from "../ui/LanguageToggle"
 
 // Categorized navigation structure
 const navStructure = [
@@ -33,7 +34,7 @@ const navStructure = [
   {
     type: "dropdown",
     id: "about",
-    labelKey: "about",
+    labelKey: "aboutUs",
     defaultLabel: "About Us",
     matchPaths: ["/about", "/staff"],
     items: [
@@ -75,7 +76,7 @@ const navStructure = [
   {
     type: "dropdown",
     id: "school-life",
-    labelKey: "studentLife",
+    labelKey: "schoolLife",
     defaultLabel: "School Life",
     matchPaths: ["/student-life", "/gallery", "/news", "/parents"],
     items: [
@@ -241,7 +242,7 @@ export default function Navbar() {
                     >
                       {({ isActive }) => (
                         <>
-                          <span>{t(`nav.${item.labelKey}`) || item.defaultLabel}</span>
+                          <span>{t(`nav.${item.labelKey}`, item.defaultLabel)}</span>
                           {/* Subtle gold underline animation */}
                           <span
                             className={`absolute bottom-0.5 left-3 right-3 h-[2px] bg-crown-gold rounded-full transition-transform duration-250 ease-out origin-center ${
@@ -283,7 +284,7 @@ export default function Navbar() {
                           : "text-white/90 hover:text-white"
                       }`}
                     >
-                      <span>{item.defaultLabel}</span>
+                      <span>{t(`nav.${item.labelKey}`, item.defaultLabel)}</span>
                       <ChevronDown
                         size={14}
                         className={`transition-transform duration-200 ease-out ${
@@ -371,6 +372,14 @@ export default function Navbar() {
 
             {/* Right actions */}
             <div className="flex items-center gap-2 sm:gap-3">
+              <LanguageToggle
+                className={`hidden sm:inline-flex items-center justify-center gap-1 h-9 px-2.5 rounded-full border transition-colors duration-200 ${
+                  solid
+                    ? "border-gray-200 dark:border-slate-700 text-gray-700 dark:text-slate-200 hover:text-crown-gold hover:border-crown-gold"
+                    : "border-white/40 text-white hover:text-crown-gold hover:border-crown-gold"
+                }`}
+              />
+
               {/* Theme toggle */}
               <button
                 onClick={toggleTheme}

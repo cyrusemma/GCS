@@ -5,8 +5,11 @@ const I18nContext = createContext({ lang: "en", setLang: () => {}, t: (k) => k }
 
 function getInitialLang() {
   if (typeof window === "undefined") return "en"
-  const stored = localStorage.getItem("gcs-lang")
-  return stored === "tw" ? "tw" : "en"
+  try {
+    return localStorage.getItem("gcs-lang") === "tw" ? "tw" : "en"
+  } catch {
+    return "en"
+  }
 }
 
 // Resolve a dotted key path like "nav.home" against the active language,
@@ -19,14 +22,20 @@ export function I18nProvider({ children }) {
   const [lang, setLang] = useState(getInitialLang)
 
   useEffect(() => {
-    localStorage.setItem("gcs-lang", lang)
+    try {
+      localStorage.setItem("gcs-lang", lang)
+    } catch {
+      /* storage blocked */
+    }
     document.documentElement.lang = lang === "tw" ? "tw" : "en"
   }, [lang])
 
-  const t = (key) => {
+  // t("nav.home") or t("nav.home", "Home"): active language, then English,
+  // then the given fallback, then the key itself.
+  const t = (key, fallback) => {
     const value = resolve(translations[lang], key)
     if (value != null) return value
-    return resolve(translations.en, key) ?? key
+    return resolve(translations.en, key) ?? fallback ?? key
   }
 
   return (

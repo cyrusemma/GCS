@@ -8,14 +8,14 @@ import { PHONE_DISPLAY, telHref } from "../../data/contact"
 import { academicYearLabel } from "../../lib/academicYear"
 
 const quickLinks = [
-  { to: "/about", label: "About Us" },
-  { to: "/academics", label: "Academics" },
-  { to: "/admissions", label: "Admissions" },
-  { to: "/student-life", label: "Student Life" },
-  { to: "/staff", label: "Our Staff" },
-  { to: "/gallery", label: "Gallery" },
-  { to: "/news", label: "News & Events" },
-  { to: "/contact", label: "Contact" },
+  { to: "/about", key: "aboutUs", label: "About Us" },
+  { to: "/academics", key: "academics", label: "Academics" },
+  { to: "/admissions", key: "admissions", label: "Admissions" },
+  { to: "/student-life", key: "studentLife", label: "Student Life" },
+  { to: "/staff", key: "staff", label: "Our Staff" },
+  { to: "/gallery", key: "gallery", label: "Gallery" },
+  { to: "/news", key: "news", label: "News & Events" },
+  { to: "/contact", key: "contact", label: "Contact" },
 ]
 
 const downloads = [
@@ -27,7 +27,7 @@ const downloads = [
 export default function Footer() {
   const [email, setEmail] = useState("")
   const [newsletterRequested, setNewsletterRequested] = useState(false)
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
   const { schoolInfo } = useData()
 
   const handleSubscribe = (e) => {
@@ -102,7 +102,7 @@ export default function Footer() {
                 {quickLinks.map((l) => (
                   <li key={l.to}>
                     <Link to={l.to} className="hover:text-white transition-colors">
-                      {l.label}
+                      {lang === "en" ? l.label : t(`nav.${l.key}`, l.label)}
                     </Link>
                   </li>
                 ))}
