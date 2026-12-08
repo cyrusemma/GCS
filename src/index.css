@@ -8,8 +8,25 @@ html {
 
 /* Full-height hero that is not cut off by mobile browser toolbars */
 .hero-height {
-  height: 100vh;
-  height: 100svh;
+  min-height: 100vh;
+  min-height: 100svh;
+}
+
+/* Slow zoom on the hero photo: transform only, so it stays on the GPU */
+@keyframes hero-kenburns {
+  from { transform: scale(1.12); }
+  to { transform: scale(1); }
+}
+.hero-kenburns {
+  animation: hero-kenburns 18s ease-out both;
+}
+
+/* Dashed ring around the hero badge */
+@keyframes hero-spin {
+  to { transform: rotate(360deg); }
+}
+.hero-spin {
+  animation: hero-spin 60s linear infinite;
 }
 
 /* Keep #section targets clear of the fixed navbar */

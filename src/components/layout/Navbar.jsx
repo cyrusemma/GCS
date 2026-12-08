@@ -207,7 +207,7 @@ export default function Navbar() {
                 src={ASSETS.badge}
                 onError={onImgError}
                 alt="Golden Crown School badge"
-                className="h-11 w-11 sm:h-12 sm:w-12 object-contain drop-shadow"
+                className="h-11 w-11 sm:h-12 sm:w-12 object-contain rounded-full bg-white p-0.5 shadow-sm"
               />
               <span
                 className={`hidden sm:block font-poppins font-bold leading-tight text-base lg:text-lg transition-colors duration-200 ${

@@ -9,7 +9,6 @@ export default defineConfig({
         manualChunks: {
           react: ['react', 'react-dom', 'react-router-dom'],
           motion: ['framer-motion'],
-          gsap: ['gsap'],
           vendor: ['react-hook-form', 'react-helmet-async', '@emailjs/browser', 'canvas-confetti', 'lucide-react'],
         },
       },
