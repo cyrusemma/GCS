@@ -14,6 +14,7 @@ export default function StaffCard({ person, large = false }) {
           onError={onImgError}
           alt={person.name}
           loading="lazy"
+          style={{ objectPosition: person.imagePosition || "50% 50%" }}
           className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
         />
       </div>

@@ -55,7 +55,16 @@ export function DataProvider({ children }) {
     try {
       const local = localStorage.getItem(STORAGE_KEY)
       if (local) {
-        return { ...defaultData, ...JSON.parse(local) }
+        const stored = JSON.parse(local)
+        // Older saved copies predate photo focus points; take them from the defaults.
+        if (Array.isArray(stored.leadership)) {
+          stored.leadership = stored.leadership.map((person) => {
+            if (person.imagePosition) return person
+            const match = initialLeadership.find((p) => p.name === person.name && p.image === person.image)
+            return match?.imagePosition ? { ...person, imagePosition: match.imagePosition } : person
+          })
+        }
+        return { ...defaultData, ...stored }
       }
     } catch (err) {
       console.error("Failed to load CMS data from localStorage:", err)
