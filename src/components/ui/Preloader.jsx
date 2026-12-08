@@ -3,23 +3,39 @@ import { motion, AnimatePresence } from "framer-motion"
 import { ASSETS, onImgError } from "../../data/images"
 import { MOTTO } from "../../data/contact"
 
+export const PRELOADER_KEY = "golden-crown-preloader-seen"
+export const PRELOADER_MS = 2700
+
+// True when the preloader will cover the page on this load.
+export function preloaderWillShow() {
+  try {
+    return (
+      !sessionStorage.getItem(PRELOADER_KEY) &&
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    )
+  } catch {
+    return false
+  }
+}
+
 // First-load preloader: a gold ring draws itself around the real school badge
 // while the badge is revealed with an upward wipe, then the name fades in.
 export default function Preloader() {
-  const [done, setDone] = useState(false)
+  const [done, setDone] = useState(() => !preloaderWillShow())
 
   useEffect(() => {
-    if (sessionStorage.getItem("golden-crown-preloader-seen")) {
-      setDone(true)
-      return
-    }
+    if (done) return undefined
 
     document.body.style.overflow = "hidden"
     const timer = setTimeout(() => {
-      sessionStorage.setItem("golden-crown-preloader-seen", "true")
+      try {
+        sessionStorage.setItem(PRELOADER_KEY, "true")
+      } catch {
+        /* private mode: show again next time */
+      }
       setDone(true)
       document.body.style.overflow = ""
-    }, 1800)
+    }, PRELOADER_MS)
     return () => {
       clearTimeout(timer)
       document.body.style.overflow = ""

@@ -6,6 +6,9 @@ import { ASSETS, onImgError } from "../../data/images"
 import { useI18n } from "../../context/I18nContext"
 
 import { MOTTO } from "../../data/contact"
+import { PRELOADER_MS, preloaderWillShow } from "../ui/Preloader"
+
+const prefersReducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches
 
 // Optional looping campus video — drop a file at /public/assets/campus.mp4
 // and it will be used automatically; otherwise the building photo shows.
@@ -72,7 +75,10 @@ function ParticleField() {
 export default function Hero() {
   const { t } = useI18n()
   const root = useRef(null)
-  const [typed, setTyped] = useState("")
+  const [reduced] = useState(prefersReducedMotion)
+  // On a first visit the preloader covers the hero, so start the intro after it.
+  const [introDelay] = useState(() => (preloaderWillShow() ? PRELOADER_MS / 1000 : 0))
+  const [typed, setTyped] = useState(() => (reduced ? MOTTO : ""))
   const [hasVideo, setHasVideo] = useState(false)
 
   // Probe whether the campus video exists before showing the <video>.
@@ -91,8 +97,9 @@ export default function Hero() {
   }, [])
 
   useEffect(() => {
+    if (reduced) return undefined
     const ctx = gsap.context(() => {
-      const tl = gsap.timeline({ defaults: { ease: "power3.out" } })
+      const tl = gsap.timeline({ defaults: { ease: "power3.out" }, delay: introDelay })
       tl.from(".hero-line", { scaleX: 0, transformOrigin: "left", duration: 0.6 })
         .from(".hero-welcome", { y: 20, opacity: 0, duration: 0.5 }, "-=0.2")
         // Text mask reveal: each word rises out from behind a clip mask.
@@ -104,6 +111,7 @@ export default function Hero() {
   }, [])
 
   useEffect(() => {
+    if (reduced) return undefined
     let i = 0
     let timer
     const startDelay = setTimeout(() => {
@@ -112,7 +120,7 @@ export default function Hero() {
         setTyped(MOTTO.slice(0, i))
         if (i >= MOTTO.length) clearInterval(timer)
       }, 70)
-    }, 1700)
+    }, 1700 + introDelay * 1000)
     return () => {
       clearTimeout(startDelay)
       clearInterval(timer)
@@ -140,7 +148,7 @@ export default function Hero() {
       ref={root}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
-      className="relative h-screen min-h-[600px] w-full overflow-hidden select-none"
+      className="relative hero-height min-h-[600px] w-full overflow-hidden select-none"
     >
       {/* Background: campus video if available, else the building photo */}
       {hasVideo ? (
@@ -223,9 +231,13 @@ export default function Hero() {
         <p className="hero-location font-poppins text-crown-gold text-xl sm:text-2xl mt-3 font-semibold drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)]">
           {t("hero.location")}
         </p>
-        <p className="mt-4 text-white text-lg sm:text-xl italic min-h-[1.75rem] drop-shadow-[0_2px_8px_rgba(0,0,0,0.7)]">
+        <p className="sr-only">{MOTTO}</p>
+        <p
+          aria-hidden="true"
+          className="mt-4 text-white text-lg sm:text-xl italic min-h-[1.75rem] drop-shadow-[0_2px_8px_rgba(0,0,0,0.7)]"
+        >
           “{typed}
-          <span className="animate-pulse">|</span>”
+          {typed.length < MOTTO.length && <span className="animate-pulse">|</span>}”
         </p>
 
         <div className="hero-ctas mt-8 flex flex-col sm:flex-row gap-4">

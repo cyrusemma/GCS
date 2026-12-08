@@ -6,6 +6,12 @@ html {
   scroll-behavior: smooth;
 }
 
+/* Full-height hero that is not cut off by mobile browser toolbars */
+.hero-height {
+  height: 100vh;
+  height: 100svh;
+}
+
 /* Keep #section targets clear of the fixed navbar */
 [id] {
   scroll-margin-top: 6rem;
