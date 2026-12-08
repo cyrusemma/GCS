@@ -21,9 +21,9 @@ export default function PageBanner({ title, subtitle, breadcrumb }) {
 
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
         <motion.div
-          initial={{ opacity: 0, y: 24 }}
+          initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
+          transition={{ duration: 0.35 }}
         >
           <span className="inline-block h-1 w-12 rounded-full bg-crown-gold mb-4" />
           <h1 className="font-poppins font-bold text-3xl sm:text-4xl lg:text-5xl text-white">

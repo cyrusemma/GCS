@@ -8,10 +8,10 @@ export default function AdmissionCTA() {
     <section className="py-16 lg:py-20 bg-crown-gold">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
+          initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
+          transition={{ duration: 0.45 }}
         >
           <h2 className="font-poppins font-bold text-3xl sm:text-4xl text-crown-blue-dark">
             Ready to Join Our School Family?

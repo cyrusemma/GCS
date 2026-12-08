@@ -18,7 +18,7 @@ export default function EventsPreview() {
             {upcomingEvents.map((ev, i) => (
               <motion.li
                 key={ev.name}
-                initial={{ opacity: 0, x: -20 }}
+                initial={{ opacity: 0, x: -12 }}
                 whileInView={{ opacity: 1, x: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.4, delay: i * 0.08 }}
