@@ -204,6 +204,7 @@ export default function Navbar() {
               className="flex items-center gap-3 shrink-0 group transition-opacity duration-200 hover:opacity-95"
             >
               <img
+                id="nav-badge" // HeroBadge docks into this
                 src={ASSETS.badgeSmall}
                 onError={onImgError}
                 alt="Golden Crown School badge"

@@ -6,7 +6,8 @@ import { ASSETS, onImgError } from "../../data/images"
 import { useI18n } from "../../context/I18nContext"
 import { useData } from "../../context/DataContext"
 import { MOTTO } from "../../data/contact"
-import { PRELOADER_MS, preloaderWillShow } from "../ui/Preloader"
+import { PRELOADER_REVEAL_MS, preloaderWillShow } from "../ui/Preloader"
+import HeroBadge from "./HeroBadge"
 
 const FOUNDED = 2004
 
@@ -25,7 +26,7 @@ export default function Hero() {
   const [intro] = useState(() => {
     if (introPlayed) return null
     introPlayed = true
-    return { delay: preloaderWillShow() ? PRELOADER_MS / 1000 : 0.1 }
+    return { delay: preloaderWillShow() ? PRELOADER_REVEAL_MS / 1000 : 0.1 }
   })
 
   // Builds entrance props for one element; empty after the first visit.
@@ -70,7 +71,8 @@ export default function Hero() {
         <div className="absolute -top-40 -left-40 h-[520px] w-[520px] rounded-full bg-crown-gold/15 blur-3xl" />
       </div>
 
-      <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-24 lg:pt-32">
+      {/* No z-index here: it would trap the docking badge below the navbar */}
+      <div className="relative w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-24 lg:pt-32">
         <div className="grid grid-cols-1 lg:grid-cols-[1.25fr_0.75fr] gap-12 items-center">
           {/* Text */}
           <div className="min-w-0 text-center lg:text-left">
@@ -139,26 +141,7 @@ export default function Hero() {
             </motion.ul>
           </div>
 
-          {/* Badge */}
-          <motion.div
-            {...(intro
-              ? {
-                  initial: { opacity: 0, scale: 0.92 },
-                  animate: { opacity: 1, scale: 1 },
-                  transition: { duration: 0.8, delay: intro.delay + 0.2, ease: [0.22, 1, 0.36, 1] },
-                }
-              : {})}
-            className="hidden lg:flex justify-center"
-            aria-hidden="true"
-          >
-            <div className="relative h-80 w-80 xl:h-96 xl:w-96">
-              <div className="absolute inset-0 rounded-full border border-crown-gold/40" />
-              <div className="absolute inset-5 rounded-full border border-dashed border-crown-gold/30 hero-spin" />
-              <div className="absolute inset-12 rounded-full bg-white shadow-2xl shadow-black/40 flex items-center justify-center">
-                <img src={ASSETS.badge} onError={onImgError} alt="" className="h-[78%] w-[78%] object-contain" />
-              </div>
-            </div>
-          </motion.div>
+          <HeroBadge intro={intro} />
         </div>
       </div>
 
