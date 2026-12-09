@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react"
-import { motion, AnimatePresence } from "framer-motion"
 import { ASSETS, onImgError } from "../../data/images"
 import { MOTTO } from "../../data/contact"
 
 export const PRELOADER_KEY = "golden-crown-preloader-seen"
-export const PRELOADER_MS = 1900
+// When the kente curtain starts to part (the hero animates in from here)...
+export const PRELOADER_REVEAL_MS = 1500
+// ...and when the preloader is removed.
+export const PRELOADER_MS = 2200
 
 // True when the preloader will cover the page on this load.
 export function preloaderWillShow() {
@@ -18,8 +20,35 @@ export function preloaderWillShow() {
   }
 }
 
-// First-load preloader: a gold ring draws itself around the real school badge
-// while the badge is revealed with an upward wipe, then the name fades in.
+const WARP_COUNT = 16
+const WEFT_COUNT = 9
+
+// One full-screen kente cloth: warp threads drop in, then patterned weft
+// bands shoot across them, alternating sides like a shuttle.
+function KenteCloth() {
+  return (
+    <div className="kente-cloth">
+      <div className="kente-warp">
+        {Array.from({ length: WARP_COUNT }, (_, i) => (
+          <span key={i} style={{ animationDelay: `${i * 22}ms` }} />
+        ))}
+      </div>
+      <div className="kente-weft">
+        {Array.from({ length: WEFT_COUNT }, (_, i) => (
+          <span
+            key={i}
+            className={`${i % 2 ? "kente-band-b kente-from-right" : "kente-band-a kente-from-left"}`}
+            style={{ animationDelay: `${330 + i * 65}ms` }}
+          />
+        ))}
+      </div>
+    </div>
+  )
+}
+
+// First-visit intro: a kente cloth weaves itself, the school badge appears at
+// its centre, then the cloth parts like a curtain to reveal the site.
+// Pure CSS animation (transform/opacity only); skipped with reduced motion.
 export default function Preloader() {
   const [done, setDone] = useState(() => !preloaderWillShow())
 
@@ -27,7 +56,7 @@ export default function Preloader() {
     if (done) return undefined
 
     document.body.style.overflow = "hidden"
-    const timer = setTimeout(() => {
+    const finish = () => {
       try {
         sessionStorage.setItem(PRELOADER_KEY, "true")
       } catch {
@@ -35,81 +64,39 @@ export default function Preloader() {
       }
       setDone(true)
       document.body.style.overflow = ""
-    }, PRELOADER_MS)
+    }
+    const timer = setTimeout(finish, PRELOADER_MS)
+    // Let the page scroll as soon as the curtain opens.
+    const unlock = setTimeout(() => (document.body.style.overflow = ""), PRELOADER_REVEAL_MS + 300)
     return () => {
       clearTimeout(timer)
+      clearTimeout(unlock)
       document.body.style.overflow = ""
     }
   }, [])
 
+  if (done) return null
+
   return (
-    <AnimatePresence>
-      {!done && (
-        <motion.div
-          initial={{ opacity: 1 }}
-          exit={{ opacity: 0, transition: { duration: 0.4 } }}
-          className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-crown-blue-dark"
-        >
-          <div className="relative h-40 w-40 flex items-center justify-center">
-            {/* Gold ring that draws itself around the badge */}
-            <svg className="absolute inset-0" viewBox="0 0 160 160" aria-hidden="true">
-              <motion.circle
-                cx="80"
-                cy="80"
-                r="76"
-                fill="none"
-                stroke="#D4AF37"
-                strokeWidth="3"
-                strokeLinecap="round"
-                initial={{ pathLength: 0, rotate: -90 }}
-                animate={{ pathLength: 1 }}
-                transition={{ duration: 1, ease: "easeInOut" }}
-                style={{ transformOrigin: "center" }}
-              />
-            </svg>
+    <div className="kente-intro fixed inset-0 z-[100] pointer-events-none" role="status" aria-label="Loading Golden Crown School">
+      <div className="kente-half kente-half-left">
+        <KenteCloth />
+      </div>
+      <div className="kente-half kente-half-right">
+        <KenteCloth />
+      </div>
 
-            {/* The real badge, revealed with an upward wipe + scale */}
-            <motion.div
-              initial={{ clipPath: "inset(100% 0 0 0)", scale: 0.85, opacity: 0 }}
-              animate={{ clipPath: "inset(0% 0 0 0)", scale: 1, opacity: 1 }}
-              transition={{ duration: 0.8, delay: 0.15, ease: "easeOut" }}
-              className="h-28 w-28 rounded-full bg-white flex items-center justify-center overflow-hidden shadow-lg"
-            >
-              <img
-                src={ASSETS.badge}
-                onError={onImgError}
-                alt="Golden Crown School badge"
-                className="h-24 w-24 object-contain"
-              />
-            </motion.div>
-
-            {/* Shimmer sweep across the badge */}
-            <motion.div
-              initial={{ x: "-120%", opacity: 0 }}
-              animate={{ x: "120%", opacity: [0, 0.7, 0] }}
-              transition={{ duration: 0.7, delay: 0.8, ease: "easeInOut" }}
-              className="absolute top-0 bottom-0 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/40 to-transparent pointer-events-none"
-            />
-          </div>
-
-          <motion.p
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45, delay: 0.9 }}
-            className="mt-6 font-poppins font-bold text-white text-xl tracking-wide"
-          >
-            Golden Crown School
-          </motion.p>
-          <motion.span
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.45, delay: 1.1 }}
-            className="mt-1 text-crown-gold text-sm"
-          >
-            {MOTTO}
-          </motion.span>
-        </motion.div>
-      )}
-    </AnimatePresence>
+      <div className="kente-emblem absolute inset-0 flex flex-col items-center justify-center">
+        <div className="h-32 w-32 sm:h-36 sm:w-36 rounded-full bg-white ring-4 ring-crown-gold shadow-2xl shadow-black/50 flex items-center justify-center">
+          <img src={ASSETS.badge} onError={onImgError} alt="" className="h-[82%] w-[82%] object-contain" />
+        </div>
+        <p className="mt-5 rounded-full bg-crown-blue-dark/90 px-5 py-1.5 font-poppins font-bold text-white text-lg sm:text-xl tracking-wide shadow-lg">
+          Golden Crown School
+        </p>
+        <p className="mt-2 rounded-full bg-crown-blue-dark/90 px-4 py-1 text-crown-gold text-sm italic shadow-lg">
+          {MOTTO}
+        </p>
+      </div>
+    </div>
   )
 }
