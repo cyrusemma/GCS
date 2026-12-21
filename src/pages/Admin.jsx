@@ -234,7 +234,7 @@ export default function Admin() {
           <Lock size={16} className="shrink-0 mt-0.5" />
           <span>
             <strong>Changes here are saved in this browser only.</strong> Visitors to the website will
-            not see them, and form submissions listed here are only those sent from this browser.
+            not see them. Contact and admission forms are emailed to the school, not stored here.
             Use Settings &rarr; Export to keep a backup. Publishing changes for everyone needs an
             online database.
           </span>

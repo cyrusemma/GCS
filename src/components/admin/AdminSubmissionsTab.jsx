@@ -21,7 +21,7 @@ export default function AdminSubmissionsTab() {
             Admissions & Inquiries Inbox
           </h2>
           <p className="text-xs sm:text-sm text-gray-500 dark:text-slate-400 mt-0.5">
-            Review parent applications, enrollment inquiries, and contact form messages.
+            Contact and admission forms are emailed to the school. Only submissions from a restored backup show here.
           </p>
         </div>
 
@@ -68,7 +68,7 @@ export default function AdminSubmissionsTab() {
             No Submissions Found
           </h3>
           <p className="text-xs text-gray-400 mt-1">
-            New admission forms and contact messages will automatically appear here.
+            Check the school's email inbox for new applications and messages.
           </p>
         </div>
       ) : (

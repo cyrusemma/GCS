@@ -1,10 +1,16 @@
-import { createContext, useContext, useState, useEffect } from "react"
+import { createContext, useContext, useState, useEffect, useMemo } from "react"
 import { GALLERY_ITEMS, SPOTLIGHT_STORIES } from "../data/galleryData"
 import { leadership as initialLeadership, teachers as initialTeachers } from "../data/staff"
 import { news as initialNews } from "../data/news"
 import { RETIRED_STOCK_IDS } from "../data/images"
+import { SECTIONS, checkSavedData } from "../lib/savedData"
 
-const STORAGE_KEY = "gcs_cms_data_v1"
+// Holds only the sections edited in /admin on this browser. Everything else
+// comes from the site's own files, so visitors always see the latest content.
+const STORAGE_KEY = "gcs_cms_data_v2"
+// The old format saved a full copy of the site for every visitor, plus the
+// details typed into forms. It is no longer read.
+const OLD_STORAGE_KEY = "gcs_cms_data_v1"
 
 const defaultSchoolInfo = {
   phone: "024 316 9383",
@@ -24,89 +30,120 @@ const defaultData = {
   teachers: initialTeachers,
   news: initialNews,
   schoolInfo: defaultSchoolInfo,
-  submissions: [
-    {
-      id: "sub-1",
-      type: "admission",
-      studentName: "Kwame Mensah",
-      parentName: "Mr. Kofi Mensah",
-      email: "kofi.mensah@gmail.com",
-      phone: "024 456 7890",
-      grade: "Class 1 (Primary)",
-      date: new Date().toLocaleDateString("en-GB"),
-      status: "Pending Review",
-    },
-    {
-      id: "sub-2",
-      type: "contact",
-      parentName: "Mrs. Sarah Osei",
-      email: "sarah.osei@yahoo.com",
-      phone: "020 123 4567",
-      message: "Hello, I would like to inquire about bus transportation routes for Community 18.",
-      date: new Date().toLocaleDateString("en-GB"),
-      status: "Responded",
-    },
-  ],
+  // Forms are emailed to the school and never stored in the browser. This is
+  // only filled by restoring an older backup that contains submissions.
+  submissions: [],
 }
 
 const DataContext = createContext(null)
 
-export function DataProvider({ children }) {
-  const [data, setData] = useState(() => {
-    try {
-      const local = localStorage.getItem(STORAGE_KEY)
-      if (local) {
-        const stored = JSON.parse(local)
-        // Older saved copies predate photo focus points and the optimised
-        // images; bring the default staff entries up to date.
-        const UPGRADED = { "/assets/director.jpg": "/assets/director.webp" }
-        if (Array.isArray(stored.leadership)) {
-          stored.leadership = stored.leadership.map((person) => {
-            const upgraded = UPGRADED[person.image] ? { ...person, image: UPGRADED[person.image] } : person
-            if (upgraded.imagePosition) return upgraded
-            const match = initialLeadership.find((p) => p.name === upgraded.name && p.image === upgraded.image)
-            return match?.imagePosition ? { ...upgraded, imagePosition: match.imagePosition } : upgraded
-          })
-        }
-        // Swap retired stock photos for today's defaults. Entries the school
-        // added itself never match a default, so their photos are untouched.
-        const isRetired = (url) => typeof url === "string" && RETIRED_STOCK_IDS.some((id) => url.includes(id))
-        const refresh = (key, field, defaults, sameItem) => {
-          if (!Array.isArray(stored[key])) return
-          stored[key] = stored[key].map((item) => {
-            const fresh = defaults.find((d) => sameItem(d, item))
-            if (!fresh) return item
-            const next = { ...item }
-            if (isRetired(item[field])) next[field] = fresh[field]
-            if (Array.isArray(item.alternateSrcs) && item.alternateSrcs.some(isRetired)) {
-              next.alternateSrcs = fresh.alternateSrcs
-            }
-            return next
-          })
-        }
-        const byId = (a, b) => a.id === b.id
-        const byName = (a, b) => a.name === b.name
-        refresh("gallery", "src", GALLERY_ITEMS, byId)
-        refresh("spotlight", "src", SPOTLIGHT_STORIES, byId)
-        refresh("news", "image", initialNews, byId)
-        refresh("leadership", "image", initialLeadership, byName)
-        refresh("teachers", "image", initialTeachers, byName)
-        return { ...defaultData, ...stored }
+// Brings older saved entries up to date with the optimised and current images.
+function upgradeSaved(saved) {
+  const next = { ...saved }
+  const UPGRADED = { "/assets/director.jpg": "/assets/director.webp" }
+  if (next.leadership) {
+    next.leadership = next.leadership.map((person) => {
+      const upgraded = UPGRADED[person.image] ? { ...person, image: UPGRADED[person.image] } : person
+      if (upgraded.imagePosition) return upgraded
+      const match = initialLeadership.find((p) => p.name === upgraded.name && p.image === upgraded.image)
+      return match?.imagePosition ? { ...upgraded, imagePosition: match.imagePosition } : upgraded
+    })
+  }
+  // Swap retired stock photos for today's defaults. Entries the school added
+  // itself never match a default, so their photos are untouched.
+  const isRetired = (url) => typeof url === "string" && RETIRED_STOCK_IDS.some((id) => url.includes(id))
+  const refresh = (key, field, defaults, sameItem) => {
+    if (!next[key]) return
+    next[key] = next[key].map((item) => {
+      const fresh = defaults.find((d) => sameItem(d, item))
+      if (!fresh) return item
+      const updated = { ...item }
+      if (isRetired(item[field])) updated[field] = fresh[field]
+      if (Array.isArray(item.alternateSrcs) && item.alternateSrcs.some(isRetired)) {
+        updated.alternateSrcs = fresh.alternateSrcs
       }
-    } catch (err) {
-      console.error("Failed to load CMS data from localStorage:", err)
-    }
-    return defaultData
-  })
+      return updated
+    })
+  }
+  const byId = (a, b) => a.id === b.id
+  const byName = (a, b) => a.name === b.name
+  refresh("gallery", "src", GALLERY_ITEMS, byId)
+  refresh("spotlight", "src", SPOTLIGHT_STORIES, byId)
+  refresh("news", "image", initialNews, byId)
+  refresh("leadership", "image", initialLeadership, byName)
+  refresh("teachers", "image", initialTeachers, byName)
+  return next
+}
 
-  // Save to localStorage whenever data changes
+function loadEdits() {
+  try {
+    const local = localStorage.getItem(STORAGE_KEY)
+    if (!local) return {}
+    const { valid, invalid } = checkSavedData(JSON.parse(local))
+    if (invalid.length) console.error("Ignored damaged CMS data:", invalid.join(", "))
+    return upgradeSaved(valid)
+  } catch (err) {
+    console.error("Failed to load CMS data from localStorage:", err)
+    return {}
+  }
+}
+
+// Removes form details (names, phones, dates of birth) that the old format
+// left on this device. The rest of the old copy is kept, unused.
+function removeOldSubmissions() {
+  try {
+    const old = localStorage.getItem(OLD_STORAGE_KEY)
+    if (!old) return
+    let stored
+    try {
+      stored = JSON.parse(old)
+    } catch {
+      stored = null
+    }
+    if (stored === null || typeof stored !== "object") {
+      localStorage.removeItem(OLD_STORAGE_KEY)
+    } else if ("submissions" in stored) {
+      // Remove first: a full storage must not stop the details being erased.
+      delete stored.submissions
+      localStorage.removeItem(OLD_STORAGE_KEY)
+      localStorage.setItem(OLD_STORAGE_KEY, JSON.stringify(stored))
+    }
+  } catch {
+    /* storage blocked */
+  }
+}
+
+const withDefaults = (edits) => ({
+  ...defaultData,
+  ...edits,
+  schoolInfo: { ...defaultSchoolInfo, ...edits.schoolInfo },
+})
+
+export function DataProvider({ children }) {
+  const [edits, setEdits] = useState(loadEdits)
+  const data = useMemo(() => withDefaults(edits), [edits])
+
+  // Applies a change to the full data, keeping only the sections it touched.
+  const setData = (change) => {
+    setEdits((prevEdits) => {
+      const prev = withDefaults(prevEdits)
+      const next = change(prev)
+      const changed = SECTIONS.filter((key) => next[key] !== prev[key])
+      return { ...prevEdits, ...Object.fromEntries(changed.map((key) => [key, next[key]])) }
+    })
+  }
+
+  useEffect(removeOldSubmissions, [])
+
+  // Save edits made in /admin; ordinary visitors have none, so nothing is stored
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(data))
+      if (Object.keys(edits).length) localStorage.setItem(STORAGE_KEY, JSON.stringify(edits))
+      else localStorage.removeItem(STORAGE_KEY)
     } catch (err) {
       console.error("Failed to save CMS data to localStorage:", err)
     }
-  }, [data])
+  }, [edits])
 
   // --- Gallery Actions ---
   const addGalleryItem = (item) => {
@@ -237,19 +274,6 @@ export function DataProvider({ children }) {
   }
 
   // --- Submissions Inbox ---
-  const addSubmission = (sub) => {
-    const newSub = {
-      id: `sub-${Date.now()}`,
-      date: new Date().toLocaleDateString("en-GB"),
-      status: "New",
-      ...sub,
-    }
-    setData((prev) => ({
-      ...prev,
-      submissions: [newSub, ...(prev.submissions || [])],
-    }))
-  }
-
   const updateSubmissionStatus = (id, status) => {
     setData((prev) => ({
       ...prev,
@@ -266,7 +290,7 @@ export function DataProvider({ children }) {
 
   // --- System Reset & Export ---
   const resetToDefaults = () => {
-    setData(defaultData)
+    setEdits({})
     localStorage.removeItem(STORAGE_KEY)
   }
 
@@ -285,7 +309,17 @@ export function DataProvider({ children }) {
   const importData = (importedJson) => {
     try {
       const parsed = typeof importedJson === "string" ? JSON.parse(importedJson) : importedJson
-      setData(parsed)
+      const { valid, invalid } = checkSavedData(parsed)
+      if (invalid.length) {
+        return { success: false, error: `these sections are damaged: ${invalid.join(", ")}. Nothing was changed.` }
+      }
+      if (!Object.keys(valid).length) {
+        return { success: false, error: "this file is not a Golden Crown School backup. Nothing was changed." }
+      }
+      const restored = upgradeSaved(valid)
+      // Saved here, not only by the effect: Settings reloads the page straight away.
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(restored))
+      setEdits(restored)
       return { success: true }
     } catch (err) {
       return { success: false, error: err.message }
@@ -311,7 +345,6 @@ export function DataProvider({ children }) {
         updateNewsItem,
         deleteNewsItem,
         updateSchoolInfo,
-        addSubmission,
         updateSubmissionStatus,
         deleteSubmission,
         resetToDefaults,

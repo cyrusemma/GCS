@@ -6,7 +6,6 @@ import SectionTitle from "../components/ui/SectionTitle"
 import SEO from "../components/ui/SEO"
 import { sendEmail } from "../lib/email"
 import { useToast } from "../context/ToastContext"
-import { useData } from "../context/DataContext"
 import { EMAIL, PHONE_DISPLAY, telHref, MAP_EMBED_URL, MAP_DIRECTIONS_URL } from "../data/contact"
 
 const inputClass =
@@ -23,19 +22,10 @@ export default function Contact() {
   const [status, setStatus] = useState(null) // "success" | "email-app" | "invalid" | "failed"
   const [submitting, setSubmitting] = useState(false)
   const { toast } = useToast()
-  const { addSubmission } = useData()
 
   const onSubmit = async (formData) => {
     setSubmitting(true)
     try {
-      addSubmission({
-        type: "contact",
-        parentName: formData.name,
-        email: formData.email,
-        phone: formData.phone || "—",
-        message: `${formData.subject ? `[${formData.subject}] ` : ""}${formData.message}`,
-      })
-
       const result = await sendEmail("contact", {
         form_type: "Contact Message",
         name: formData.name,
