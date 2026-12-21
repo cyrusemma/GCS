@@ -27,7 +27,6 @@ import { IMAGES, ASSETS, onImgError } from "../data/images"
 import { sendEmail } from "../lib/email"
 import { celebrate } from "../lib/confetti"
 import { useToast } from "../context/ToastContext"
-import { useData } from "../context/DataContext"
 import { admissionsYearLabel } from "../lib/academicYear"
 import { useDialog } from "../hooks/useDialog"
 import { EMAIL, PHONE_DISPLAY, telHref } from "../data/contact"
@@ -255,6 +254,14 @@ function Field({ label, error, children, required, group = false }) {
 const inputClass =
   "w-full rounded-xl border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-3.5 py-2.5 text-sm text-gray-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-crown-gold/50 focus:border-crown-gold transition-colors"
 
+// Blank is fine here; "at least one contact" is checked separately.
+const validPhone = (value) =>
+  !value?.trim() || value.replace(/\D/g, "").length >= 9 || "Enter a full phone number"
+
+const hasContact = (_, { fatherPhone, motherPhone, email }) =>
+  [fatherPhone, motherPhone, email].some((v) => v?.trim()) ||
+  "Give at least one phone number or an email address so the school can reach you"
+
 export default function Admissions() {
   const { register, handleSubmit, reset, watch, formState: { errors } } = useForm()
   const [submittedData, setSubmittedData] = useState(null)
@@ -265,7 +272,6 @@ export default function Admissions() {
   const [activeModal, setActiveModal] = useState(null) // 'print-form' | 'exam-guide' | 'timelines' | 'uniform'
   const [selectedUniform, setSelectedUniform] = useState(null)
   const { toast } = useToast()
-  const { addSubmission } = useData()
 
   const watchClass = watch("classApplying")
 
@@ -299,17 +305,6 @@ export default function Admissions() {
     const refNumber = `GCS-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`
 
     try {
-      addSubmission({
-        type: "admission",
-        refNumber,
-        studentName: data.studentName,
-        parentName: data.fatherName || data.motherName || "Parent",
-        email: data.email,
-        phone: data.fatherPhone || data.motherPhone || "—",
-        grade: data.classApplying,
-        message: `DOB: ${data.dob} • Area: ${data.area || "—"} • Prev School: ${data.previousSchool || "None"}`,
-      })
-
       const result = await sendEmail("admission", {
         ref_number: refNumber,
         form_type: "Admission Application",
@@ -317,14 +312,20 @@ export default function Admissions() {
         class_applying: data.classApplying,
         date_of_birth: data.dob,
         gender: data.gender,
+        nationality: data.nationality,
+        place_of_birth: data.placeOfBirth,
+        previous_school: data.previousSchool,
+        last_class_completed: data.lastClass,
         father_name: data.fatherName,
         father_phone: data.fatherPhone,
         mother_name: data.motherName,
         mother_phone: data.motherPhone,
         email: data.email,
+        home_address: data.address,
         residential_area: data.area,
-        previous_school: data.previousSchool,
-        message: data.additional || data.medical || "—",
+        medical_information: data.medical || "—",
+        message: data.additional || "—",
+        heard_about_us: data.source,
       })
 
       setSubmittedData({ ...data, refNumber, viaEmailApp: result.viaEmailApp })
@@ -876,18 +877,31 @@ export default function Admissions() {
                 <span>2. Parent / Guardian Information</span>
                 <span className="text-xs font-normal text-gray-500 dark:text-slate-400">Step 2 of 4</span>
               </legend>
+              <p className="text-xs text-gray-600 dark:text-slate-300">
+                Please give at least one phone number or an email address so the school can reach you.
+              </p>
               <div className="grid sm:grid-cols-2 gap-4">
                 <Field label="Father's Full Name">
                   <input className={inputClass} placeholder="Mr. ..." {...register("fatherName")} />
                 </Field>
-                <Field label="Father's Phone Number">
-                  <input className={inputClass} placeholder="024 XXX XXXX" {...register("fatherPhone")} />
+                <Field label="Father's Phone Number" error={errors.fatherPhone}>
+                  <input
+                    type="tel"
+                    className={inputClass}
+                    placeholder="024 XXX XXXX"
+                    {...register("fatherPhone", { validate: { validPhone, hasContact } })}
+                  />
                 </Field>
                 <Field label="Mother's Full Name">
                   <input className={inputClass} placeholder="Mrs./Ms. ..." {...register("motherName")} />
                 </Field>
-                <Field label="Mother's Phone Number">
-                  <input className={inputClass} placeholder="020 XXX XXXX" {...register("motherPhone")} />
+                <Field label="Mother's Phone Number" error={errors.motherPhone}>
+                  <input
+                    type="tel"
+                    className={inputClass}
+                    placeholder="020 XXX XXXX"
+                    {...register("motherPhone", { validate: validPhone, deps: ["fatherPhone"] })}
+                  />
                 </Field>
               </div>
               <Field label="Home Address">
@@ -908,6 +922,7 @@ export default function Admissions() {
                     placeholder="parent@example.com"
                     {...register("email", {
                       pattern: { value: /^\S+@\S+$/i, message: "Enter a valid email" },
+                      deps: ["fatherPhone"],
                     })}
                   />
                 </Field>
