@@ -1,10 +1,10 @@
 import { useState } from "react"
 import { Link } from "react-router-dom"
-import { MapPin, Phone, Mail, Send } from "lucide-react"
+import { MapPin, Phone, Mail, Send, MessageCircle, ArrowUp } from "lucide-react"
 import { ASSETS, onImgError } from "../../data/images"
 import { useI18n } from "../../context/I18nContext"
 import { useData } from "../../context/DataContext"
-import { PHONE_DISPLAY, telHref } from "../../data/contact"
+import { PHONE_DISPLAY, EMAIL, MAP_DIRECTIONS_URL, telHref, whatsappHref } from "../../data/contact"
 import { academicYearLabel } from "../../lib/academicYear"
 
 const quickLinks = [
@@ -29,6 +29,8 @@ export default function Footer() {
   const [newsletterRequested, setNewsletterRequested] = useState(false)
   const { t, lang } = useI18n()
   const { schoolInfo } = useData()
+  const schoolEmail = schoolInfo?.email || EMAIL
+  const schoolPhone = schoolInfo?.phone || PHONE_DISPLAY
 
   const handleSubscribe = (e) => {
     e.preventDefault()
@@ -37,7 +39,7 @@ export default function Footer() {
 
     const subject = encodeURIComponent("Golden Crown School newsletter subscription")
     const body = encodeURIComponent(`Please add ${address} to the Golden Crown School newsletter.`)
-    window.location.href = `mailto:${schoolInfo?.email || "info@goldencrownschool.org"}?subject=${subject}&body=${body}`
+    window.location.href = `mailto:${schoolEmail}?subject=${subject}&body=${body}`
     setNewsletterRequested(true)
   }
 
@@ -67,7 +69,7 @@ export default function Footer() {
                 src={ASSETS.badgeSmall}
                 onError={onImgError}
                 alt="Golden Crown School badge"
-                className="h-14 w-14 object-contain"
+                className="h-14 w-14 object-contain rounded-full bg-white p-1 ring-2 ring-crown-gold shadow-md"
               />
               <div>
                 <h3 className="font-poppins font-bold text-lg">Golden Crown School</h3>
@@ -77,18 +79,37 @@ export default function Footer() {
             <ul className="space-y-3 text-sm text-white/80">
               <li className="flex items-start gap-2">
                 <MapPin size={18} className="text-crown-gold shrink-0 mt-0.5" />
-                <span>{schoolInfo?.address || "MXM6+VVC, Lashibi, Greater Accra, Ghana"}</span>
+                <a
+                  href={MAP_DIRECTIONS_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-white"
+                  aria-label="Get directions to Golden Crown School on Google Maps (opens in a new tab)"
+                >
+                  {schoolInfo?.address || "MXM6+VVC, Lashibi, Greater Accra, Ghana"}
+                </a>
               </li>
               <li className="flex items-center gap-2">
                 <Phone size={18} className="text-crown-gold shrink-0" />
-                <a href={telHref(schoolInfo?.phone || PHONE_DISPLAY)} className="hover:text-white">
-                  {schoolInfo?.phone || PHONE_DISPLAY}
+                <a href={telHref(schoolPhone)} className="hover:text-white">
+                  {schoolPhone}
+                </a>
+              </li>
+              <li className="flex items-center gap-2">
+                <MessageCircle size={18} className="text-crown-gold shrink-0" />
+                <a
+                  href={whatsappHref("Hello, I would like to enquire about Golden Crown School")}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-white"
+                >
+                  Chat on WhatsApp
                 </a>
               </li>
               <li className="flex items-center gap-2">
                 <Mail size={18} className="text-crown-gold shrink-0" />
-                <a href={`mailto:${schoolInfo?.email || "info@goldencrownschool.org"}`} className="hover:text-white break-all">
-                  {schoolInfo?.email || "info@goldencrownschool.org"}
+                <a href={`mailto:${schoolEmail}`} className="hover:text-white break-all">
+                  {schoolEmail}
                 </a>
               </li>
             </ul>
@@ -146,8 +167,8 @@ export default function Footer() {
             {newsletterRequested ? (
               <p role="status" className="text-sm text-crown-gold-light">
                 Your email app should open to request subscription. If it does not, email{" "}
-                <a className="underline" href={`mailto:${schoolInfo?.email || "info@goldencrownschool.org"}`}>
-                  {schoolInfo?.email || "info@goldencrownschool.org"}
+                <a className="underline" href={`mailto:${schoolEmail}`}>
+                  {schoolEmail}
                 </a>
                 .
               </p>
@@ -160,12 +181,12 @@ export default function Footer() {
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="Your email"
                   aria-label="Email address for newsletter"
-                  className="flex-1 min-w-0 rounded-l-md px-3 py-2 text-sm text-gray-800 focus:outline-none"
+                  className="flex-1 min-w-0 rounded-l-md px-3 py-2 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-crown-gold"
                 />
                 <button
                   type="submit"
                   aria-label="Subscribe to newsletter"
-                  className="bg-crown-gold hover:bg-crown-gold-light text-crown-blue-dark px-3 rounded-r-md flex items-center"
+                  className="bg-crown-gold hover:bg-crown-gold-light text-crown-blue-dark px-3 rounded-r-md flex items-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
                 >
                   <Send size={18} />
                 </button>
@@ -175,9 +196,22 @@ export default function Footer() {
         </div>
 
         {/* Bottom bar */}
-        <div className="mt-12 pt-6 border-t border-white/15 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-white/70">
-          <p>© {new Date().getFullYear()} Golden Crown School, Lashibi. {t("footer.rights")}</p>
-          <p className="text-crown-gold">www.goldencrownschool.org</p>
+        <div className="mt-12 pt-6 border-t border-white/15 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-white/70 pb-16 sm:pb-0 sm:pr-20">
+          <p className="text-center sm:text-left">© {new Date().getFullYear()} Golden Crown School, Lashibi. {t("footer.rights")}</p>
+          <div className="flex items-center gap-5">
+            <a href="https://www.goldencrownschool.org" className="text-crown-gold hover:text-crown-gold-light transition-colors">
+              www.goldencrownschool.org
+            </a>
+            <button
+              type="button"
+              onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+              aria-label="Back to top"
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/20 px-3 py-1.5 text-white/80 hover:border-crown-gold hover:text-crown-gold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-crown-gold"
+            >
+              <ArrowUp size={14} aria-hidden="true" />
+              <span>Top</span>
+            </button>
+          </div>
         </div>
       </div>
     </footer>
